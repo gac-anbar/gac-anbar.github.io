@@ -1,5 +1,5 @@
 // GAC Anbar — sadə service worker: səhifə şəbəkədən, olmasa yaddaşdan
-const C = 'gac-anbar-v5';
+const C = 'gac-anbar-v6';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
