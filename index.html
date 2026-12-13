@@ -355,7 +355,7 @@ const DESC = {
   jurnal: 'Son yazılar və dəyişikliklər', idxal: 'Bazanın ehtiyat nüsxəsi və dəftərdən idxal'
 };
 function shell() {
-  const nm = S.profile?.full_name || S.user.email;
+  const nm = S.profile?.full_name || (S.user.email || '').replace(/@gac\.az$/i, '');
   const pages = PAGES.filter(p => !p[2] || isAdmin());
   $('#app').innerHTML = `<div class="top"><header><div class="brand"><div class="logo">GAC</div><div>GAC Anbar<small>General Auto Company</small></div></div>
   <div class="who"><div class="av">${esc((nm || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(nm)}</div><span class="role">${isAdmin() ? 'admin' : 'anbardar'}</span><button id="logout" title="Çıxış">${ico('logout')}<span>Çıxış</span></button></div></header>
@@ -843,10 +843,11 @@ VIEWS.idxal = async () => {
 
 // ---------- auth ----------
 function loginView(msg = '') {
-  $('#app').innerHTML = `<div class="lwrap"><div class="card login"><div class="logo">GAC</div><h2>GAC Anbar</h2><p class="muted" style="margin:0 0 8px">General Auto Company — anbar və təmir uçotu</p>${msg}<label>E-poçt</label><input id="em" type="email" autocomplete="username" placeholder="ad@nümunə.az"><label>Parol</label><input id="pw" type="text" name="gac-kod" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;text-security:disc"><label class="flex" style="margin-top:8px;font-weight:400"><input type="checkbox" id="shpw"> Parolu göstər</label><button class="btn" id="li" style="width:100%;justify-content:center">Daxil ol</button></div></div>`;
+  $('#app').innerHTML = `<div class="lwrap"><div class="card login"><div class="logo">GAC</div><h2>GAC Anbar</h2><p class="muted" style="margin:0 0 8px">General Auto Company — anbar və təmir uçotu</p>${msg}<label>İstifadəçi adı və ya e-poçt</label><input id="em" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="istifadəçi adı"><label>Parol</label><input id="pw" type="text" name="gac-kod" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;text-security:disc"><label class="flex" style="margin-top:8px;font-weight:400"><input type="checkbox" id="shpw"> Parolu göstər</label><button class="btn" id="li" style="width:100%;justify-content:center">Daxil ol</button></div></div>`;
   const go = async () => {
-    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
-    if (error) loginView('<div class="msg red">E-poçt və ya parol səhvdir.</div>'); else start();
+    let em = $('#em').value.trim().toLowerCase(); if (!em.includes('@')) em += '@gac.az';
+    const { error } = await sb.auth.signInWithPassword({ email: em, password: $('#pw').value });
+    if (error) loginView('<div class="msg red">İstifadəçi adı və ya parol səhvdir</div>'); else start();
   };
   $('#li').onclick = go; $('#pw').onkeydown = e => e.key === 'Enter' && go();
   $('#shpw').onchange = () => { const v = $('#shpw').checked ? 'none' : 'disc'; $('#pw').style.webkitTextSecurity = v; $('#pw').style.textSecurity = v; $('#pw').focus(); };
