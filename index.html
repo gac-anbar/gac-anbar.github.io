@@ -2,7 +2,7 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GAC Anbar</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14213d">
@@ -19,7 +19,7 @@
 })();
 </script>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--muted:#667085;--line:#e4e7ec;--navy:#14213d;--navy2:#1d2f55;--acc:#2563eb;--acc2:#1d4ed8;--accbg:#eaf1ff;--red:#c2361f;--redbg:#fdeeeb;--yel:#8a5a00;--yelbg:#fff5d6;--grn:#157f3c;--grnbg:#e6f6ec;--pur:#6b3fd1;--purbg:#f0eaff;--teal:#0f766e;--tealbg:#e2f6f3;--r:12px;--sh:0 1px 2px #1018280d,0 1px 3px #1018281a}
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--muted:#4f5b6e;--line:#e4e7ec;--navy:#14213d;--navy2:#1d2f55;--acc:#2563eb;--acc2:#1d4ed8;--accbg:#eaf1ff;--red:#c2361f;--redbg:#fdeeeb;--yel:#8a5a00;--yelbg:#fff5d6;--grn:#11692f;--grnbg:#e6f6ec;--pur:#6b3fd1;--purbg:#f0eaff;--teal:#0f766e;--tealbg:#e2f6f3;--r:12px;--sh:0 1px 2px #1018280d,0 1px 3px #1018281a}
 *{box-sizing:border-box}
 html{scroll-padding-top:120px}
 body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -154,6 +154,92 @@ img.th{width:54px;height:42px;object-fit:cover;border-radius:6px;cursor:zoom-in;
 .bigbtn span svg{width:26px;height:26px}
 @media (max-width:600px){.card{padding:16px}.who .nm,.who .role{display:none}main{padding:14px 12px 40px}.kpi .v{font-size:24px}}
 @media print{.top,header,nav,.noprint{display:none!important}body{background:#fff;padding:0}main{padding:0;max-width:none}.card{border:0;padding:0;box-shadow:none}.tw{max-height:none;overflow:visible;border:0}@page{size:A4;margin:10mm}table{font-size:11px}th{position:static}}
+/* ===== v7 ===== */
+.pick .list div{display:flex;align-items:center;gap:8px}
+.pick .list div small{margin-left:auto}
+img.ith{width:36px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#f2f4f7;flex:none}
+td img.ith{vertical-align:middle;margin-right:8px}
+.upd{display:none;font-size:11.5px;color:#ffffffb3;margin:6px 4px 0}
+.sbar{max-width:1120px;margin:10px auto 0;padding:10px 14px;border-radius:12px;background:#fff5d6;border:1px solid #f2d98d;color:#5c3b00;font-size:14px}
+@media (min-width:960px){.sbar{margin:14px 28px 0;max-width:1064px}.upd{display:block}}
+.sbar.off{background:#fdeeeb;border-color:#f6c4bb;color:#8f2512}
+.sbar .sb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.sbar .btn{margin-top:0}
+.sbar .sb-off{font-weight:600}
+.sbar .sb-sub{font-size:12.5px;margin-top:6px;opacity:.9}
+.sbar .sb-err{background:#fff;border:1px solid #f6c4bb;border-radius:10px;padding:8px 10px;margin-top:8px;color:#8f2512}
+.sbar .sb-err .btn{margin:6px 8px 0 0}
+.sbar details{margin-top:8px}.sbar summary{cursor:pointer;font-weight:600}
+.sbar .sb-it{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #00000012}
+#bnav,#fab{display:none}
+#fab{position:fixed;right:16px;bottom:24px;width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;border:0;box-shadow:0 8px 22px #1d4ed866,0 2px 6px #0003;z-index:55;flex-direction:column;align-items:center;justify-content:center;gap:0;font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:0}
+#fab{display:flex}#fab svg.i{width:26px;height:26px}
+#fab:active{background:var(--acc2)}
+.sheet-ov{position:fixed;inset:0;background:#000a;z-index:105;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;box-shadow:0 -10px 40px #0004}
+.sheet h2{margin:0}.sheet h3{margin:16px 0 6px}
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.sh-code{font-weight:800;font-size:15px;color:var(--acc2);letter-spacing:.3px}
+.sh-top{display:flex;gap:14px;align-items:flex-start}
+.sh-ph{flex:none;width:96px;height:96px;border-radius:12px;background:#f2f4f7;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.sh-img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.sh-noph{font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.sh-t{min-width:0;flex:1}.sh-t h2{font-size:18px;overflow-wrap:anywhere}
+.sh-st{margin-top:6px;font-size:16px}
+.sh-file{margin:12px 0 0;cursor:pointer;display:inline-flex}
+.sh-act{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.sh-act .btn{margin:0;justify-content:center}
+.mvrow{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink)}
+.more-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.more-grid button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.more-grid button svg.i{color:var(--acc);width:22px;height:22px}
+.more-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.more-foot .btn{margin:0;justify-content:center}
+#okov{position:fixed;inset:0;display:grid;place-items:center;z-index:200;pointer-events:none;animation:okf .8s ease-out forwards}
+#okov .okc{width:150px;height:150px;border-radius:50%;background:#16a34a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px #0005}
+#okov .okc span{font-size:96px;line-height:1;font-weight:800}
+#okov .okc small{font-size:13px;font-weight:700;margin-top:-4px}
+@keyframes okf{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.05)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+header button[data-snd]{font-size:13px}
+@media (max-width:700px){
+  body{font-size:17px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  nav{display:none}
+  header #logout,header #sndT{display:none}
+  header{padding-top:calc(10px + env(safe-area-inset-top))}
+  #bnav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #1018281f}
+  #bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:650;color:#344054;border-radius:12px;padding:4px 2px;cursor:pointer}
+  #bnav button svg.i{width:26px;height:26px;color:#475467}
+  #bnav button.on{background:var(--accbg);color:var(--acc2)}#bnav button.on svg.i{color:var(--acc2)}
+  #fab{right:16px;bottom:calc(88px + env(safe-area-inset-bottom))}
+  main{padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+  label{font-size:15px}
+  input,select,textarea{min-height:52px;font-size:17px;padding:12px 14px}
+  input[type=checkbox],input[type=radio]{min-height:0;width:24px;height:24px}
+  textarea{min-height:88px}
+  .btn,.btn.sm,.skan-s,button.btn{min-height:48px;font-size:17px;padding:10px 18px}
+  .btn.sm{padding:8px 14px;font-size:16px}
+  .pick .skan{top:2px;bottom:2px;right:2px;min-height:0;font-size:15px;padding:0 12px}
+  .pick.has-skan>input{padding-right:92px}
+  .pick .list{max-height:50vh}
+  .pick .list div{padding:12px;font-size:16px}
+  table{font-size:15.5px}th{font-size:13px}
+  .muted{font-size:14.5px}
+  .tag{font-size:13px}
+  .msg{font-size:16px}
+  .kpi .s,.ph p{font-size:14.5px}
+  h2{font-size:19px}
+  .qa button{min-height:56px}
+  .sheet-ov .btn{min-height:48px}
+  #scanOv button.cl{min-height:48px}
+  .toast button{min-height:44px}
+  .sbar{margin:8px 12px 0;font-size:15.5px}
+  .sbar .sb-sub{font-size:14px}
+  img.ith{width:40px;height:40px}
+  .more-grid button{min-height:56px;font-size:16px}
+}
+@media print{#bnav,#fab,.sbar,.sheet-ov,#okov{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -173,14 +259,227 @@ const num = v => v === '' || v == null ? null : Number(String(v).replace(',', '.
 const money = v => (Math.round((v || 0) * 100) / 100).toLocaleString('az-AZ', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 let S = { user: null, profile: null, items: [], buses: [], page: null };
 
+// ================= v7: oflayn yaddaş, növbə, sinxron =================
+S.queue = []; S.pendingItem = null; S.pendingPage = null; S.stockMap = new Map(); S.liMap = new Map(); S.syncedAt = null;
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { } };
+const hhmm = ts => ts ? new Date(ts).toTimeString().slice(0, 5) : '';
+const isNetErr = e => {
+  if (!e) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  if (e.net) return true;
+  return /failed to fetch|networkerror|network request failed|load failed|fetch failed|err_internet|err_network|authretryablefetcherror|timeout/i.test(String(e.message || e) + ' ' + (e.name || ''));
+};
+const isDup = e => !!e && (e.code === '23505' || /duplicate key|already exists/i.test(e.message || '')) && /client_id/i.test((e.message || '') + ' ' + (e.details || ''));
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('Failed to fetch (timeout)'), { net: true })), ms))]);
+
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('IndexedDB yoxdur'));
+    const r = indexedDB.open('gac-anbar', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('queue', { keyPath: 'client_id' }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
+  }));
+  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); let out; const rq = fn(t.objectStore(store)); if (rq) rq.onsuccess = () => { out = rq.result; }; t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error); }); };
+  return {
+    get: k => tx('kv', 'readonly', s => s.get(k)).catch(() => undefined),
+    set: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)).catch(() => { }),
+    qAll: () => tx('queue', 'readonly', s => s.getAll()).then(a => (a || []).sort((x, y) => x.created - y.created)).catch(() => []),
+    qPut: r => tx('queue', 'readwrite', s => s.put(r)),
+    qDel: id => tx('queue', 'readwrite', s => s.delete(id)).catch(() => { })
+  };
+})();
+const ck = k => (S.user?.id || 'x') + ':' + k;
+const cacheGet = k => IDB.get(ck(k));
+const cacheSet = (k, v) => IDB.set(ck(k), v);
+
+// oxunan məlumatın yaddaşı: mallar, avtobuslar, qalıq şəkli, son qoyulma
+async function loadRefs() {
+  try {
+    S.items = await fetchAll(() => sb.from('items').select('*').order('code'));
+    S.buses = await fetchAll(() => sb.from('buses').select('*').order('plate'));
+    S.refsOffline = false; S.syncedAt = Date.now();
+    cacheSet('items', S.items); cacheSet('buses', S.buses); cacheSet('syncedAt', S.syncedAt);
+  } catch (e) {
+    if (!isNetErr(e)) throw e;
+    const [it, bu, at] = await Promise.all([cacheGet('items'), cacheGet('buses'), cacheGet('syncedAt')]);
+    if (!it || !bu) throw e;
+    S.items = it; S.buses = bu; S.syncedAt = at || null; S.refsOffline = true;
+  }
+  await loadSnapFromCache();
+}
+async function loadSnapFromCache() {
+  const [st, li] = await Promise.all([cacheGet('stock'), cacheGet('li')]);
+  if (st) setStockMap(st); if (li) setLiMap(li);
+}
+const setStockMap = rows => { S.stockMap = new Map(rows.map(r => [r.id, r])); };
+const setLiMap = rows => { const m = new Map(); for (const r of rows) { const k = r.bus + '|' + r.item_id; (m.get(k) || m.set(k, []).get(k)).push(r); } S.liMap = m; };
+async function refreshSnapshot() {
+  if (!navigator.onLine || S.snapBusy || !S.user) return; S.snapBusy = true;
+  try {
+    const st = await fetchAll(() => sb.from('stock').select('*').order('code'));
+    setStockMap(st); cacheSet('stock', st);
+    try { const li = await fetchAll(() => sb.rpc('last_install_all')); setLiMap(li); cacheSet('li', li); } catch (e) { }
+    S.syncedAt = Date.now(); cacheSet('syncedAt', S.syncedAt); renderBar();
+  } catch (e) { } finally { S.snapBusy = false; }
+}
+async function stockRow(id) {
+  const { data, error } = await sb.from('stock').select('qty').eq('id', id).single();
+  if (!error) return data;
+  if (!isNetErr(error)) return null;
+  const r = S.stockMap.get(id); return { qty: rnd((r ? r.qty : 0) + pendDelta(id)), off: true };
+}
+function pendDelta(tid) {
+  let d = 0;
+  for (const r of S.queue) {
+    if (r.kind !== 'mv' || r.uid !== S.user?.id) continue;
+    const it = itemById(r.row.item_id); if (!it || (it.stock_item_id || it.id) !== tid) continue;
+    const q = r.row.qty * (it.stock_item_id ? (it.stock_factor ?? 1) : 1), ty = r.row.type;
+    d += ['medaxil', 'qaytarma', 'temirden'].includes(ty) ? q : ty === 'mexaric' ? -q : 0;
+  }
+  return d;
+}
+function offlineLast(plate, itemId, pos) {
+  const arr = (S.liMap.get(plate + '|' + itemId) || []).filter(r => !pos || r.position === pos);
+  arr.sort((a, b) => b.doc_date.localeCompare(a.doc_date));
+  return arr.length ? [arr[0]] : [];
+}
+function pendingLast(plate, itemId, pos) {
+  let best = null;
+  for (const r of S.queue) {
+    if (r.kind !== 'mv' || r.uid !== S.user?.id || !['mexaric', 'kocurme'].includes(r.row.type) || r.row.item_id !== itemId) continue;
+    if (r.row.bus_plate !== plate && r.row.from_bus !== plate) continue; if (pos && r.row.position !== pos) continue;
+    if (!best || r.row.doc_date >= best.doc_date) best = { doc_date: r.row.doc_date, type: r.row.type, qty: r.row.qty, mechanic: r.row.mechanic, source: 'app', bus_plate: r.row.bus_plate, from_bus: r.row.from_bus, position: r.row.position };
+  }
+  return best;
+}
+
+// ---------- yazı növbəsi ----------
+const newPath = () => `${today()}/${crypto.randomUUID()}.jpg`;
+async function uploadBlob(p) {
+  const { error } = await sb.storage.from(BUCKET).upload(p.path, p.blob, { contentType: 'image/jpeg' });
+  if (error && !/already exists|duplicate/i.test(error.message || '') && String(error.statusCode) !== '409') throw error;
+}
+async function insIdem(table, row, wantId) {
+  let q = sb.from(table).insert(row); if (wantId) q = q.select('id').single();
+  const { data, error } = await q;
+  if (!error) return wantId ? (data ? data.id : null) : null;
+  if (isDup(error)) { if (!wantId) return null; const { data: d } = await sb.from(table).select('id').eq('client_id', row.client_id).maybeSingle(); return d ? d.id : null; }
+  throw error;
+}
+// Bir yazını bazaya yazır. Eyni kod həm birbaşa yazıda, həm də növbədən göndərmədə işləyir; client_id təkrarı uğur sayılır.
+async function execRec(r, persist) {
+  if (r.photo) await uploadBlob(r.photo);
+  if (r.kind === 'mv') {
+    const row = { ...r.row, client_id: r.client_id };
+    if (r.autoPrice) { const it = itemById(row.item_id); if (it) { const p = await lastPriceOf(it); if (p != null) row.price = p; } }
+    const id = await insIdem('movements', row, !!r.repair);
+    if (r.repair) { if (id == null) throw new Error('Əlaqəli məxaric yazısı tapılmadı'); await insIdem('repairs', { ...r.repair, from_movement: id, client_id: r.cid2 }); }
+    return;
+  }
+  if (r.kind === 'cl') {
+    if (r.existing_id > 0) {
+      const { data, error } = await sb.from('count_lines').update(r.row).eq('id', r.existing_id).select();
+      if (error) throw error; if (!data || !data.length) throw new Error('Sayım sətri tapılmadı və ya icazə yoxdur.'); return;
+    }
+    await insIdem('count_lines', { session_id: r.session_id, ...r.row, client_id: r.client_id }); return;
+  }
+  if (r.kind === 'rret') {
+    if (!r.step) {
+      const { data: cur, error: ce } = await sb.from('repairs').select('*').eq('id', r.rid).single(); if (ce) throw ce;
+      const rem = rnd(cur.qty - (cur.returned_qty || 0) - (cur.scrapped_qty || 0));
+      if (!(r.q > 0) || r.q > rem) throw new Error(`Təmirdə qalan say ${rem}, ${r.q} qəbul etmək olmaz.`);
+      const ret = (cur.returned_qty || 0) + (r.mode === 'back' ? r.q : 0), scr = (cur.scrapped_qty || 0) + (r.mode === 'hurda' ? r.q : 0);
+      const st = (ret + scr >= cur.qty) ? (ret > 0 ? 'qayitdi' : 'hurda') : 'temirde';
+      const patch = { returned_qty: ret, scrapped_qty: scr, status: st, returned_date: st === 'temirde' ? null : r.date };
+      if (r.mode === 'back') { if (r.vendor) patch.repair_vendor = r.vendor; if (isAdmin() && r.cost > 0) patch.repair_cost = rnd((cur.repair_cost || 0) + r.cost); }
+      if (r.note) patch.note = (cur.note ? cur.note + '; ' : '') + r.note;
+      const { data: ud, error } = await sb.from('repairs').update(patch).eq('id', cur.id).eq('returned_qty', cur.returned_qty || 0).eq('scrapped_qty', cur.scrapped_qty || 0).select();
+      if (error) throw error; if (!ud || !ud.length) throw new Error('Başqa biri dəyişib, səhifəni yenilə.');
+      r.undo = { returned_qty: cur.returned_qty || 0, scrapped_qty: cur.scrapped_qty || 0, status: cur.status, returned_date: cur.returned_date, repair_vendor: cur.repair_vendor, note: cur.note, ...(isAdmin() ? { repair_cost: cur.repair_cost } : {}) };
+      r.step = 1; if (persist) await IDB.qPut(r);
+    }
+    if (r.mode === 'back') {
+      try { await insIdem('movements', { ...r.mv, client_id: r.client_id }); }
+      catch (e) { if (!isNetErr(e) && r.undo) { await sb.from('repairs').update(r.undo).eq('id', r.rid); r.step = 0; } throw e; }
+    }
+    return;
+  }
+  throw new Error('Naməlum yazı növü: ' + r.kind);
+}
+async function queueRec(rec) {
+  try { await IDB.qPut(rec); } catch (e) { throw new Error('Oflayn yaddaşa yazıla bilmədi: ' + (e && e.message || e)); }
+  await refreshQueue(); return { queued: true };
+}
+// Yazını göndərir; internet yoxdursa və ya şəbəkə xətası olarsa növbəyə qoyur
+async function submit(rec) {
+  rec.client_id = rec.client_id || crypto.randomUUID(); rec.uid = S.user.id; rec.created = rec.created || Date.now();
+  if (rec.repair && !rec.cid2) rec.cid2 = crypto.randomUUID();
+  if (!navigator.onLine) return queueRec(rec);
+  try { await withTimeout(execRec(rec), 25000); }
+  catch (e) { if (isNetErr(e)) return queueRec(rec); throw e; }
+  if (S.queue.some(q => q.client_id === rec.client_id)) { await IDB.qDel(rec.client_id); await refreshQueue(); }
+  return { ok: true };
+}
+async function refreshQueue() {
+  S.queue = (await IDB.qAll()).filter(r => !S.user || r.uid === S.user.id);
+  renderBar();
+}
+async function syncQueue(manual) {
+  if (S.syncing || !S.user) return;
+  if (!navigator.onLine) { renderBar(); return; }
+  S.syncing = true; renderBar(); let ok = 0;
+  try {
+    const recs = (await IDB.qAll()).filter(r => r.uid === S.user.id);
+    if (recs.length) {
+      let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) { }
+      if (!sess) { S.syncing = false; loginView('<div class="msg yel">Sessiya bitib. Yenidən daxil olun, göndərilməmiş yazılar saxlanılıb.</div>'); return; }
+    }
+    for (const r of recs) {
+      if (r.err && !manual) continue;
+      try { r.err = null; await withTimeout(execRec(r, true), 40000); await IDB.qDel(r.client_id); ok++; }
+      catch (e) {
+        if (isNetErr(e)) { await IDB.qPut(r).catch(() => { }); break; }
+        r.err = (e && e.message) || String(e); await IDB.qPut(r).catch(() => { });
+      }
+    }
+  } finally { S.syncing = false; await refreshQueue(); }
+  if (ok) { toast(`${ok} yazı göndərildi`); refreshSnapshot(); }
+}
+async function dropRec(id) { if (!confirm('Göndərilməmiş yazı silinsin?')) return; await IDB.qDel(id); await refreshQueue(); }
+function renderBar() {
+  const upd = $('#upd'); if (upd) upd.textContent = S.syncedAt ? 'Son yenilənmə: ' + hhmm(S.syncedAt) : '';
+  const um = $('#updM'); if (um) um.textContent = S.syncedAt ? 'Son yenilənmə: ' + hhmm(S.syncedAt) : '';
+  const b = $('#sbar'); if (!b) return;
+  const off = !navigator.onLine, n = S.queue.length, errs = S.queue.filter(r => r.err), pend = S.queue.filter(r => !r.err);
+  if (!off && !n && !S.refsOffline) { b.className = 'sbar hide'; b.innerHTML = ''; return; }
+  b.className = 'sbar noprint' + (off ? ' off' : '');
+  const open = b.querySelector('details')?.open;
+  b.innerHTML = `${off ? '<div class="sb-off">Oflayn rejim: yazılar telefonda saxlanılır, internet gələndə göndəriləcək.</div>' : (S.refsOffline && !n ? '<div class="sb-off">Məlumat telefonun yaddaşından açıldı.</div>' : '')}
+  ${n ? `<div class="sb-row"><b id="sbn">Göndərilməmiş: ${n}</b><button class="btn sm" id="sbgo" ${S.syncing || off ? 'disabled' : ''}>${S.syncing ? 'Göndərilir…' : 'İndi göndər'}</button></div>` : ''}
+  ${errs.length ? `<div class="sb-errs" id="sberrs">${errs.map(r => `<div class="sb-err"><b>${esc(r.label || r.kind)}</b><div>${esc(r.err)}</div><button class="btn sm sec" data-rt="${esc(r.client_id)}">Təkrar</button><button class="btn sm sec" data-rd="${esc(r.client_id)}">Sil</button></div>`).join('')}</div>` : ''}
+  ${pend.length ? `<details${open ? ' open' : ''}><summary>Gözləyənlər (${pend.length})</summary>${pend.map(r => `<div class="sb-it">${esc(r.label || r.kind)} <button class="btn sm sec" data-rd="${esc(r.client_id)}">Sil</button></div>`).join('')}</details>` : ''}
+  <div class="sb-sub">${S.syncedAt ? 'Son yenilənmə: ' + hhmm(S.syncedAt) : ''}</div>`;
+  const go_ = $('#sbgo'); if (go_) go_.onclick = () => syncQueue(true);
+  b.querySelectorAll('[data-rd]').forEach(x => x.onclick = () => dropRec(x.dataset.rd));
+  b.querySelectorAll('[data-rt]').forEach(x => x.onclick = async () => { const r = S.queue.find(q => q.client_id === x.dataset.rt); if (r) { r.err = null; await IDB.qPut(r); } syncQueue(true); });
+}
+function bindNet() {
+  if (S.netBound) return; S.netBound = true;
+  addEventListener('online', () => { renderBar(); syncQueue(); refreshSnapshot(); });
+  addEventListener('offline', renderBar);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.queue.length) syncQueue(); });
+  setInterval(() => { if (S.queue.some(r => !r.err) && navigator.onLine) syncQueue(); }, 60000);
+  setInterval(() => { if (!document.hidden && navigator.onLine && !S.queue.length) refreshSnapshot(); }, 600000);
+}
+
+
 async function fetchAll(q) {
   const out = []; let from = 0;
   for (;;) { const { data, error } = await q().range(from, from + 999); if (error) throw error; out.push(...data); if (data.length < 1000) break; from += 1000; }
   return out;
-}
-async function loadRefs() {
-  S.items = await fetchAll(() => sb.from('items').select('*').order('code'));
-  S.buses = await fetchAll(() => sb.from('buses').select('*').order('plate'));
 }
 const itemById = id => S.items.find(i => i.id === id);
 // Malın vahid qiyməti: öz qiyməti, yoxdursa əsas malın qiyməti × əmsal
@@ -213,7 +512,7 @@ function openScanner(onCode) {
   $('.cl', ov).onclick = close;
   const handle = txt => {
     if (closed) return; const now = Date.now(); if (txt === last && now - lastAt < 2500) return; last = txt; lastAt = now;
-    const r = onCode(txt); if (r && r.ok) close(); else say(r && r.msg || 'Kod tapılmadı: ' + txt, true);
+    const r = onCode(txt); tone(r && r.ok ? 'ok' : 'err'); if (r && r.ok) close(); else say(r && r.msg || 'Kod tapılmadı: ' + txt, true);
   };
   (async () => {
     try {
@@ -259,8 +558,8 @@ function picker(el, kind, onPick, only) {
     const q = norm(inp.value);
     const q2 = norm(synQ(inp.value));
     const res = src().filter(x => !q || norm(lab(x)).includes(q) || norm(lab(x)).includes(q2)).slice(0, 40);
-    list.innerHTML = res.map(x => `<div data-id="${esc(kind === 'item' ? x.id : x.plate)}">${esc(lab(x))}${kind==='item'?` <small>${esc(x.unit)}</small>`:''}</div>`).join('') || '<div class="muted">Tapılmadı</div>';
-    list.classList.remove('hide');
+    list.innerHTML = res.map(x => `<div data-id="${esc(kind === 'item' ? x.id : x.plate)}">${kind === 'item' ? thumbHTML(x) : ''}<span>${esc(lab(x))}</span>${kind==='item'?` <small>${esc(x.unit)}</small>`:''}</div>`).join('') || '<div class="muted">Tapılmadı</div>';
+    list.classList.remove('hide'); if (kind === 'item') lazyThumbs(list);
   };
   const setPick = x => { el.dataset.val = kind === 'item' ? x.id : x.plate; inp.value = lab(x); list.classList.add('hide'); onPick && onPick(x); };
   // kodla seçim (skaner və ya USB skaner): tək-tək seçimlə eyni yol
@@ -310,19 +609,14 @@ const posTxt = p => p ? ` <span class="tag">${esc(p)}</span>` : '';
 const pickHTML = (id, ph) => `<div class="pick" id="${id}"><input placeholder="${ph}" autocomplete="off"><div class="list hide"></div></div>`;
 
 // ---------- photo ----------
-async function shrink(file) {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 960 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+async function resizeBmp(img, max) {
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.6));
 }
-async function uploadPhoto(file) {
-  const blob = await shrink(file);
-  const path = `${today()}/${crypto.randomUUID()}.jpg`;
-  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
-  if (error) throw error; return path;
-}
+const shrink = async file => resizeBmp(await createImageBitmap(file), 960);
+const prepPhoto = async file => file ? { path: newPath(), blob: await shrink(file) } : null;
 async function photoURL(path) { const { data } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600); return data?.signedUrl; }
 // Şəkil səhifədən çıxmadan, pəncərədə açılır
 function showPhoto(src) {
@@ -365,6 +659,173 @@ const IC = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
 };
 const ico = k => `<svg class="i" viewBox="0 0 24 24">${IC[k] || ''}</svg>`;
+
+// ================= v7: səs, titrəmə, alt menyu, sürətli skan, mal şəkli =================
+Object.assign(IC, {
+  skan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  daha: '<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>'
+});
+const MVT = { mexaric: 'Məxaric', medaxil: 'Mədaxil', qaytarma: 'Qaytarma', temirden: 'Təmirdən', sayim: 'Sayım', kocurme: 'Köçürmə' };
+
+// ---------- səs / titrəmə / ✓ ----------
+const soundOn = () => { try { return localStorage.getItem('gac_snd') !== '0'; } catch (e) { return true; } };
+const paintSnd = () => document.querySelectorAll('[data-snd]').forEach(b => { b.textContent = 'Səs: ' + (soundOn() ? 'açıq' : 'bağlı'); b.setAttribute('aria-pressed', String(soundOn())); });
+const toggleSound = () => { const on = !soundOn(); try { localStorage.setItem('gac_snd', on ? '1' : '0'); } catch (e) { } paintSnd(); if (on) tone('ok'); };
+let AC = null;
+function tone(kind) {
+  if (!soundOn()) return;
+  (window.__tones = window.__tones || []).push(kind);
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const seq = kind === 'ok' ? [[880, 0, .09, 'sine'], [1320, .09, .12, 'sine']] : [[170, 0, .38, 'sawtooth']], t0 = AC.currentTime;
+    for (const [f, d, l, ty] of seq) {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t0 + d); g.gain.exponentialRampToValueAtTime(kind === 'ok' ? .25 : .3, t0 + d + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + l);
+      o.connect(g); g.connect(AC.destination); o.start(t0 + d); o.stop(t0 + d + l + .03);
+    }
+  } catch (e) { }
+}
+function saved(text) {
+  try { navigator.vibrate && navigator.vibrate(80); } catch (e) { }
+  const old = $('#okov'); if (old) old.remove();
+  const o = document.createElement('div'); o.id = 'okov'; o.setAttribute('role', 'status');
+  o.innerHTML = `<div class="okc"><span>✓</span>${text ? `<small>${esc(text)}</small>` : ''}</div>`;
+  document.body.appendChild(o); setTimeout(() => o.remove(), 800);
+}
+// nəticə mesajı: yazıldısa yaşıl, növbəyə qoyulubsa sarı
+const okMsg = (out, text) => out.queued
+  ? `<div class="msg yel">Oflayn: yazı telefonda saxlanıldı, internet gələndə göndəriləcək. ${esc(text)}</div>`
+  : `<div class="msg grn">✅ ${esc(text)}</div>`;
+
+// ---------- alt menyu (mobil) ----------
+const BN_LBL = { esas: 'Əsas', mexaric: 'Məxaric', medaxil: 'Mədaxil', qaliq: 'Qalıq', sayim: 'Sayım' };
+const BN_PAGES = () => ['esas', 'mexaric', isAdmin() ? 'qaliq' : isBas() ? 'medaxil' : 'sayim'];
+function bnavHTML() {
+  const [a, b, c] = BN_PAGES(), pb = p => `<button data-p="${p}" type="button">${ico(p)}<span>${BN_LBL[p]}</span></button>`;
+  return `<div id="bnav" role="navigation" aria-label="Əsas menyu">${pb(a)}<button id="bnScan" type="button">${ico('skan')}<span>Skan</span></button>${pb(b)}${pb(c)}<button id="bnMore" type="button">${ico('daha')}<span>Daha</span></button></div>`;
+}
+function markBnav(p) {
+  const on = BN_PAGES();
+  document.querySelectorAll('#bnav [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  const m = $('#bnMore'); if (m) m.classList.toggle('on', !on.includes(p));
+}
+const closeSheet = () => document.querySelectorAll('.sheet-ov').forEach(x => x.remove());
+function sheetShell(html, cls) {
+  closeSheet();
+  const ov = document.createElement('div'); ov.className = 'sheet-ov noprint';
+  ov.innerHTML = `<div class="sheet ${cls || ''}" role="dialog">${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); return ov;
+}
+async function doLogout() {
+  if (!confirm('Proqramdan çıxılsın?')) return;
+  await sb.auth.signOut(); lsDel('gac_user'); location.reload();
+}
+function moreSheet() {
+  const on = BN_PAGES(), pages = PAGES.filter(p => canSee(p[2]) && !on.includes(p[0]));
+  const nm = S.profile?.full_name || '';
+  const ov = sheetShell(`<div class="sh-head"><h2>Daha çox</h2><button class="btn sec sm sh-x" id="shx" type="button" aria-label="Bağla">✕</button></div>
+  <div class="more-grid">${pages.map(p => `<button type="button" data-mp="${p[0]}">${ico(p[0])}<span>${p[1]}</span></button>`).join('')}</div>
+  <div class="more-foot"><button class="btn sec" data-snd id="sndM" type="button"></button><button class="btn sec" id="lgM" type="button">${ico('logout')} Çıxış</button></div>
+  <div class="muted" style="margin-top:10px">${esc(nm)} · ${esc(ROLE_LBL[myRole()] || '')}</div><div class="muted" id="updM"></div>`);
+  $('#shx', ov).onclick = closeSheet;
+  ov.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { closeSheet(); go(b.dataset.mp); });
+  $('#sndM', ov).onclick = toggleSound; $('#lgM', ov).onclick = doLogout; paintSnd(); renderBar();
+}
+
+// ---------- hər səhifədə skan ----------
+function scanAny() {
+  if ($('#scanOv')) return;
+  const pe = document.querySelector('#main .pick#item');
+  if (pe && pe.pickCode) return openScanner(code => pe.pickCode(code));
+  openScanner(code => {
+    const it = itemByCode(code); if (!it) return { ok: false, msg: 'Kod tapılmadı: ' + String(code).trim() };
+    setTimeout(() => itemSheet(it), 0); return { ok: true };
+  });
+}
+// başqa səhifədən gələn malı həmin səhifənin seçicisinə yazır
+function usePending(itemEl, page) {
+  if (!S.pendingItem || S.pendingPage !== page) return;
+  const it = S.pendingItem; S.pendingItem = null; S.pendingPage = null;
+  setTimeout(() => { const r = itemEl.pickCode(it.code); if (!r.ok) toast(r.msg); }, 30);
+}
+
+// ---------- mal şəkli ----------
+const thumbPath = p => String(p).replace(/\.jpg$/, '_t.jpg');
+const urlCache = new Map();
+async function signed(path) {
+  const c = urlCache.get(path); if (c && c.exp > Date.now()) return c.url;
+  let url = null; try { url = await photoURL(path); } catch (e) { }
+  if (url) urlCache.set(path, { url, exp: Date.now() + 3300e3 }); return url;
+}
+const thumbHTML = it => it && it.photo ? `<img class="ith" loading="lazy" alt="" width="36" height="36" data-tp="${esc(thumbPath(it.photo))}">` : '';
+let thIO = null;
+function lazyThumbs(root) {
+  const imgs = (root || document).querySelectorAll('img[data-tp]:not([data-ld])'); if (!imgs.length) return;
+  const load = async im => { im.dataset.ld = 1; const u = await signed(im.dataset.tp); if (u) im.src = u; else im.style.visibility = 'hidden'; };
+  if (!('IntersectionObserver' in window)) { imgs.forEach(load); return; }
+  thIO = thIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { thIO.unobserve(e.target); load(e.target); } }), { rootMargin: '200px' });
+  imgs.forEach(im => thIO.observe(im));
+}
+async function setItemPhoto(it, file) {
+  if (!navigator.onLine) throw new Error('Malın şəkli üçün internet lazımdır.');
+  const bmp = await createImageBitmap(file);
+  const big = await resizeBmp(bmp, 960), small = await resizeBmp(bmp, 160);
+  const path = newPath();
+  await uploadBlob({ path, blob: big }); await uploadBlob({ path: thumbPath(path), blob: small });
+  const { error } = await sb.rpc('set_item_photo', { p_item: it.id, p_photo: path });
+  if (error) throw error;
+  it.photo = path; cacheSet('items', S.items); return path;
+}
+
+// ---------- mal vərəqi (skandan sonra) ----------
+async function itemSheet(it) {
+  const par = it.stock_item_id ? itemById(it.stock_item_id) : null, base = par || it;
+  const ov = sheetShell(`<div class="sh-head"><div class="sh-code">${esc(it.code)}</div><button class="btn sec sm sh-x" id="shx" type="button" aria-label="Bağla">✕</button></div>
+  <div class="sh-top"><div class="sh-ph" id="shph"></div><div class="sh-t"><h2 id="shname">${esc(it.name)}</h2><div class="muted">${esc(it.unit)}${it.archived ? ' · arxivdədir' : ''}</div><div id="shst" class="sh-st">Qalıq yüklənir…</div><div id="shpr"></div></div></div>
+  ${canBas() ? `<label class="btn sec sm sh-file" id="shfl"><span id="shflt">${it.photo ? 'Şəkli dəyiş' : 'Şəkil əlavə et'}</span><input type="file" accept="image/*" id="shfile" hidden></label><div id="shpm"></div>` : ''}
+  <div class="sh-act" id="sha"><button class="btn" data-a="mexaric" type="button">Məxaric</button>${canBas() ? '<button class="btn sec" data-a="medaxil" type="button">Mədaxil</button>' : ''}<button class="btn sec" data-a="sayim" type="button">Sayım</button>${canBas() ? '<button class="btn sec" data-a="etiket" type="button">Etiket</button>' : ''}</div>
+  <h3>Son 5 hərəkət</h3><div id="shmv" class="muted">Yüklənir…</div>`, 'sh-item');
+  $('#shx', ov).onclick = closeSheet;
+  const drawPh = () => {
+    $('#shph', ov).innerHTML = it.photo ? `<img class="sh-img" alt="" data-tp="${esc(thumbPath(it.photo))}" title="Böyüt">` : '<div class="sh-noph">Şəkil yoxdur</div>';
+    lazyThumbs($('#shph', ov)); const im = $('#shph img', ov);
+    if (im) im.onclick = async () => { const u = await signed(it.photo); if (u) showPhoto(u); };
+    const t = $('#shflt', ov); if (t) t.textContent = it.photo ? 'Şəkli dəyiş' : 'Şəkil əlavə et';
+  };
+  drawPh();
+  if ($('#shfile', ov)) $('#shfile', ov).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const m = $('#shpm', ov); m.innerHTML = '<div class="msg info">Şəkil yüklənir…</div>';
+    try { await setItemPhoto(it, f); m.innerHTML = '<div class="msg grn">Şəkil yadda saxlanıldı.</div>'; saved('Şəkil'); drawPh(); }
+    catch (er) { m.innerHTML = `<div class="msg red">${esc(isNetErr(er) ? 'Şəkil üçün internet lazımdır.' : er.message || er)}</div>`; }
+    e.target.value = '';
+  };
+  ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a; closeSheet();
+    if (a === 'etiket') return labelDialog([it]);
+    const target = a === 'mexaric' ? it : base;
+    S.pendingItem = target; S.pendingPage = a; go(a);
+  });
+  // qalıq + qiymət (yalnız admin)
+  (async () => {
+    const st = await stockRow(base.id), q = st ? st.qty : 0;
+    $('#shst', ov).innerHTML = `Anbarda: <b>${esc(qtyTxt(q, base))}</b>${par ? ` <span class="muted">(${esc(par.name)} üzrə)</span>` : ''}${st?.off ? ` <span class="tag">oflayn · ${hhmm(S.syncedAt)}</span>` : ''}`;
+    if (isAdmin()) { const p = await lastPriceOf(it); $('#shpr', ov).innerHTML = p != null ? `<div class="muted">Qiymət: <b>${money(p)} ₼</b></div>` : ''; }
+  })();
+  // son 5 hərəkət
+  (async () => {
+    let rows = [], off = false;
+    const r = await sb.rpc('item_moves', { p_item: it.id, p_limit: 5 });
+    if (!r.error) rows = r.data || [];
+    else if (isNetErr(r.error)) off = true;
+    else { const r2 = await sb.from('movements').select('id,doc_date,type,qty,bus_plate,from_bus,position,mechanic').eq('item_id', it.id).eq('cancelled', false).order('doc_date', { ascending: false }).order('id', { ascending: false }).limit(5); if (r2.error) off = isNetErr(r2.error); rows = r2.data || []; }
+    const pend = S.queue.filter(q => q.kind === 'mv' && q.row.item_id === it.id).map(q => ({ ...q.row, _p: 1 }));
+    const all = [...pend, ...rows].slice(0, 5);
+    const host = $('#shmv', ov); if (!host) return;
+    host.innerHTML = (off ? '<div class="muted">Oflayn: köhnə hərəkətlər görünmür.</div>' : '') + (all.length ? all.map(m => `<div class="mvrow"><span class="tag ${TCLS[m.type] || ''}">${MVT[m.type] || m.type}</span> <b>${esc(qtyCell(m.qty, it))}</b> · ${fmtD(m.doc_date)}${m.from_bus ? ' · ' + esc(m.from_bus) + ' → ' : m.bus_plate ? ' · ' : ''}${esc(m.bus_plate || '')}${m.position ? posTxt(m.position) : ''}${m.mechanic ? ' · ' + esc(m.mechanic) : ''}${m._p ? ' <span class="tag">göndərilməyib</span>' : ''}</div>`).join('') : (off ? '' : 'Hərəkət yoxdur.'));
+  })();
+}
+
 const TCLS = { mexaric: 't-mexaric', medaxil: 't-medaxil', qaytarma: 't-qaytarma', kocurme: 't-kocurme', temirden: 't-temirden', sayim: '' };
 const PAGES = [
   ['esas', 'Əsas səhifə', 'all', 'Əməliyyatlar'], ['mexaric', 'Məxaric', 'all'], ['medaxil', 'Mədaxil', 'bas'], ['qaytarma', 'Geri qaytarma', 'bas'], ['kocurme', 'Köçürmə', 'bas'],
@@ -381,19 +842,29 @@ const DESC = {
 function shell() {
   const nm = S.profile?.full_name || (S.user.email || '').replace(/@gac\.az$/i, '');
   const pages = PAGES.filter(p => canSee(p[2]));
-  $('#app').innerHTML = `<div class="top"><header><div class="brand"><div class="logo">GAC</div><div>GAC Anbar<small>General Auto Company</small></div></div>
-  <div class="who"><div class="av">${esc((nm || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(nm)}</div><span class="role">${esc(ROLE_LBL[myRole()] || myRole())}</span><button id="logout" title="Çıxış">${ico('logout')}<span>Çıxış</span></button></div></header>
-  <nav>${pages.map(p => `${p[3] ? `<div class="grp">${p[3]}</div>` : ''}<button data-p="${p[0]}">${ico(p[0])}${p[1]}</button>`).join('')}</nav></div><main id="main"></main><datalist id="ustalar"></datalist>`;
-  sb.from('movements').select('mechanic').not('mechanic', 'is', null).order('id', { ascending: false }).limit(1000).then(({ data }) => { $('#ustalar').innerHTML = [...new Set((data || []).map(x => x.mechanic.trim()))].sort().map(x => `<option value="${esc(x)}">`).join(''); });
-  $('#logout').onclick = async () => { if (!confirm('Proqramdan çıxılsın?')) return; await sb.auth.signOut(); location.reload(); };
+  $('#app').innerHTML = `<div class="top"><header><div class="brand"><div class="logo">GAC</div><div>GAC Anbar<small>General Auto Company</small></div></div><div class="upd" id="upd"></div>
+  <div class="who"><div class="av">${esc((nm || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(nm)}</div><span class="role">${esc(ROLE_LBL[myRole()] || myRole())}</span><button id="sndT" data-snd type="button" title="Səs"></button><button id="logout" title="Çıxış">${ico('logout')}<span>Çıxış</span></button></div></header>
+  <nav>${pages.map(p => `${p[3] ? `<div class="grp">${p[3]}</div>` : ''}<button data-p="${p[0]}">${ico(p[0])}${p[1]}</button>`).join('')}</nav></div><div id="sbar" class="sbar hide"></div><main id="main"></main><datalist id="ustalar"></datalist>
+  ${bnavHTML()}<button id="fab" type="button" aria-label="Skan">${ico('skan')}<span>Skan</span></button>`;
+  (async () => {
+    const r = await sb.from('movements').select('mechanic').not('mechanic', 'is', null).order('id', { ascending: false }).limit(1000);
+    let list = r.data ? [...new Set(r.data.map(x => x.mechanic.trim()))].sort() : null;
+    if (list) cacheSet('ustalar', list); else list = (await cacheGet('ustalar')) || [];
+    const dl = $('#ustalar'); if (dl) dl.innerHTML = list.map(x => `<option value="${esc(x)}">`).join('');
+  })();
+  $('#logout').onclick = doLogout; $('#sndT').onclick = toggleSound; paintSnd();
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
+  document.querySelectorAll('#bnav [data-p]').forEach(b => b.onclick = () => go(b.dataset.p));
+  $('#bnScan').onclick = scanAny; $('#fab').onclick = scanAny; $('#bnMore').onclick = moreSheet;
+  renderBar(); bindNet(); refreshQueue().then(() => syncQueue()); refreshSnapshot();
   go(location.hash.slice(1) || 'esas');
 }
 function go(p) {
   const pg = PAGES.find(x => x[0] === p && canSee(x[2])) || PAGES[0];
-  checkActive();
+  checkActive(); closeSheet();
+  if (S.pendingPage && S.pendingPage !== pg[0]) { S.pendingItem = null; S.pendingPage = null; }
   S.page = pg[0]; location.hash = pg[0];
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === pg[0]));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === pg[0])); markBnav(pg[0]);
   const nb = document.querySelector(`nav button[data-p="${pg[0]}"]`); if (nb && innerWidth < 960) nb.scrollIntoView({ inline: 'center', block: 'nearest' });
   $('#main').innerHTML = '<div class="card muted">Yüklənir…</div>';
   VIEWS[pg[0]]().then(() => {
@@ -401,13 +872,20 @@ function go(p) {
     const fh = $('#main > .card > h2:first-child'); if (fh && fh.textContent.trim().startsWith(pg[1])) fh.remove();
     $('#main').insertAdjacentHTML('afterbegin', h);
     window.scrollTo(0, 0);
-  }).catch(e => { $('#main').innerHTML = `<div class="msg red">Xəta: ${esc(e.message || e)}</div>`; });
+  }).catch(e => { $('#main').innerHTML = isNetErr(e) ? '<div class="msg yel">Bu səhifə üçün internet lazımdır. Oflayn işləyən bölmələr: Əsas, Məxaric, Mədaxil, Qaytarma, Köçürmə, Təmir, Sayım.</div>' : `<div class="msg red">Xəta: ${esc(e.message || e)}</div>`; });
 }
 
 // ---------- son qoyulma yoxlaması ----------
 // Avtobusa bu malın son qoyulması (anbardan və ya köçürmə ilə) və ya bu avtobusdan sökülməsi
 async function lastInfo(bus, it, onDate, pos) {
-  const { data } = await sb.rpc('last_install', { p_bus: bus.plate, p_item: it.id, p_pos: pos || null });
+  const rr = await sb.rpc('last_install', { p_bus: bus.plate, p_item: it.id, p_pos: pos || null });
+  let data = rr.data, off = false;
+  if (rr.error && isNetErr(rr.error)) { data = offlineLast(bus.plate, it.id, pos); off = true; }
+  const pl = pendingLast(bus.plate, it.id, pos); if (pl && (!data || !data.length || pl.doc_date >= data[0].doc_date)) data = [pl];
+  const note = off ? `<div class="muted">Oflayn məlumat, son yenilənmə: ${hhmm(S.syncedAt) || '—'}</div>` : '';
+  const r0 = await lastInfo0(bus, it, onDate, pos, data); return off ? { ...r0, html: r0.html + note } : r0;
+}
+async function lastInfo0(bus, it, onDate, pos, data) {
   if (!data || !data.length) return { html: `<div class="msg grn">Bu mal bu avtobusa${pos ? ' (' + esc(pos) + ')' : ''} əvvəl qoyulmayıb.</div>`, warn: false };
   const last = data[0], days = daysBetween(last.doc_date, onDate || today());
   if (last.type === 'kocurme' && last.from_bus === bus.plate)
@@ -475,10 +953,10 @@ VIEWS.mexaric = async () => {
     if (!it) return;
     const parts = [];
     const par = it.stock_item_id ? itemById(it.stock_item_id) : null;
-    const { data: st } = await sb.from('stock').select('qty').eq('id', par ? par.id : it.id).single();
+    const st = await stockRow(par ? par.id : it.id), offT = st?.off ? ` <span class="tag">oflayn · ${hhmm(S.syncedAt) || '—'}</span>` : '';
     parts.push(par
-      ? `<div class="msg info">Qalıq <b>${esc(par.name)}</b> üzrə aparılır: anbarda <b>${st ? st.qty : 0} ${esc(par.unit)}</b>. Bu maldan 1 ${esc(it.unit)} = ${it.stock_factor} ${esc(par.unit)} silinir.</div>`
-      : `<div class="msg info">Anbarda qalıq: <b>${st ? st.qty : 0} ${esc(it.unit)}</b>${pcsOf(it) ? ` (${rnd((st ? st.qty : 0) * pcsOf(it))} əd)` : ''}</div>`);
+      ? `<div class="msg info">Qalıq <b>${esc(par.name)}</b> üzrə aparılır: anbarda <b>${st ? st.qty : 0} ${esc(par.unit)}</b>. Bu maldan 1 ${esc(it.unit)} = ${it.stock_factor} ${esc(par.unit)} silinir.${offT}</div>`
+      : `<div class="msg info">Anbarda qalıq: <b>${st ? st.qty : 0} ${esc(it.unit)}</b>${pcsOf(it) ? ` (${rnd((st ? st.qty : 0) * pcsOf(it))} əd)` : ''}${offT}</div>`);
     if (bus && !bus.active) { warn = 'inactive'; parts.push(`<div class="msg red">⚠️ <b>${esc(bus.plate)}</b> işləməyən avtobus kimi qeyd olunub. Mal yazmaq üçün səbəb lazımdır.</div>`); }
     if (bus) {
       const li = await lastInfo(bus, it, $('#d').value, $('#pos').value);
@@ -490,10 +968,12 @@ VIEWS.mexaric = async () => {
   const kit = pcsUI(itemEl, $('#pos'), $('#q'));
   picker(busEl, 'bus', check); picker(itemEl, 'item', x => { kit.upd(); return check(x); });
   if (S.autoScan) { S.autoScan = false; setTimeout(() => $('#item .skan')?.click(), 50); }
+  usePending(itemEl, 'mexaric');
   $('#d').onchange = check; $('#pos').onchange = check;
   const listToday = async () => {
-    const { data } = await sb.from('movements').select('id,doc_date,bus_plate,item_id,qty,mechanic,warn_reason,position').eq('type', 'mexaric').eq('source', 'app').eq('doc_date', today()).order('id', { ascending: false });
-    $('#todayList').innerHTML = data?.length ? `<table><tr><th>Avtobus</th><th>Mal</th><th class="n">Say</th><th>Usta</th></tr>${data.map(m => { const it = itemById(m.item_id); return `<tr><td>${esc(m.bus_plate)}</td><td>${esc(it?.name)}${posTxt(m.position)}${m.warn_reason ? ' <span class="tag red">xəbərdarlıq</span>' : ''}</td><td class="n">${esc(qtyCell(m.qty, it))}</td><td>${esc(m.mechanic)}</td></tr>`; }).join('')}</table>` : 'Hələ yoxdur.';
+    const r = await sb.from('movements').select('id,doc_date,bus_plate,item_id,qty,mechanic,warn_reason,position').eq('type', 'mexaric').eq('source', 'app').eq('doc_date', today()).order('id', { ascending: false });
+    const data = [...S.queue.filter(q => q.kind === 'mv' && q.row.type === 'mexaric' && q.row.doc_date === today()).map(q => ({ ...q.row, warn_reason: q.row.warn_reason, _p: 1 })), ...(r.data || [])];
+    $('#todayList').innerHTML = data?.length ? `<table><tr><th>Avtobus</th><th>Mal</th><th class="n">Say</th><th>Usta</th></tr>${data.map(m => { const it = itemById(m.item_id); return `<tr><td>${esc(m.bus_plate)}</td><td>${esc(it?.name)}${posTxt(m.position)}${m.warn_reason ? ' <span class="tag red">xəbərdarlıq</span>' : ''}${m._p ? ' <span class="tag">göndərilməyib</span>' : ''}</td><td class="n">${esc(qtyCell(m.qty, it))}</td><td>${esc(m.mechanic)}</td></tr>`; }).join('')}</table>` : 'Hələ yoxdur.';
   };
   listToday();
   $('#save').onclick = async () => {
@@ -502,12 +982,11 @@ VIEWS.mexaric = async () => {
     if (err) { $('#res').innerHTML = `<div class="msg red">${err}</div>`; return; }
     $('#save').disabled = true; $('#res').innerHTML = '<div class="msg info">Yazılır…</div>';
     try {
-      const photo = file ? await uploadPhoto(file) : null;
-      const lpv = await lastPriceOf(it);
-      const { data: mv, error } = await sb.from('movements').insert({ doc_date: $('#d').value, type: 'mexaric', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: bus.plate, mechanic: mech, old_part: old, old_photo: photo, warn_reason: warn ? why : null, note: $('#note').value.trim() || null, price: lpv }).select().single();
-      if (error) throw error;
-      if (old === 'temir') { const { error: e2 } = await sb.from('repairs').insert({ sent_date: $('#d').value, item_id: it.id, qty: q, bus_plate: bus.plate, from_movement: mv.id, photo, note: 'Köhnə hissə, ' + bus.plate }); if (e2) throw e2; }
-      $('#res').innerHTML = `<div class="msg grn">✅ Yazıldı: ${esc(bus.plate)} — ${esc(it.name)} × ${esc(qtyTxt(q, it))}</div>`;
+      const photo = await prepPhoto(file);
+      const out = await submit({ kind: 'mv', autoPrice: true, photo, label: `Məxaric: ${bus.plate}, ${it.name} × ${q}`,
+        row: { doc_date: $('#d').value, type: 'mexaric', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: bus.plate, mechanic: mech, old_part: old, old_photo: photo?.path || null, warn_reason: warn ? why : null, note: $('#note').value.trim() || null },
+        repair: old === 'temir' ? { sent_date: $('#d').value, item_id: it.id, qty: q, bus_plate: bus.plate, photo: photo?.path || null, note: 'Köhnə hissə, ' + bus.plate } : null });
+      $('#res').innerHTML = okMsg(out, `Yazıldı: ${bus.plate} — ${it.name} × ${qtyTxt(q, it)}`); saved();
       itemEl.set(null); $('#q').value = 1; kit.upd(); $('#pos').value = ''; $('#old').value = ''; $('#ph').value = ''; $('#note').value = ''; $('#why').value = ''; $('#info').innerHTML = ''; $('#whyBox').classList.add('hide'); warn = null;
       listToday();
     } catch (e) { $('#res').innerHTML = `<div class="msg red">Xəta: ${esc(e.message)}</div>`; }
@@ -525,9 +1004,11 @@ VIEWS.medaxil = async () => {
   <div class="row"><div><label>Say</label><input id="q" inputmode="decimal"></div>${isAdmin() ? '<div><label>Vahid qiymət (₼)</label><input id="p" inputmode="decimal"></div>' : ''}</div>
   <div class="row"><div><label>Qaimə №</label><input id="inv"></div><div><label>Qaimə tarixi</label><input type="date" id="invd"></div></div>
   <label>Qaimənin şəkli (ixtiyari)</label><input type="file" id="ph" accept="image/*" capture="environment">
+  <label>Malın şəkli (ixtiyari, mal siyahısında görünəcək)</label><div class="flex"><span id="curph"></span><input type="file" id="iph" accept="image/*" style="flex:1;min-width:200px"></div>
   <button class="btn" id="save">Yadda saxla</button><div id="res"></div></div>`;
-  const itemEl = $('#item'); picker(itemEl, 'item', null, x => !x.stock_item_id);
-  const aliases = await fetchAll(() => sb.from('item_aliases').select('*'));
+  const itemEl = $('#item'); picker(itemEl, 'item', x => { const h = $('#curph'); h.innerHTML = x && x.photo ? thumbHTML(x) : ''; lazyThumbs(h); }, x => !x.stock_item_id);
+  usePending(itemEl, 'medaxil');
+  const aliases = await fetchAll(() => sb.from('item_aliases').select('*')).catch(() => []);
   const nz = v => String(v || '').trim().replace(/\s+/g, ' ');
   const findAlias = (s, n) => s && n ? aliases.find(a => a.supplier.toLowerCase() === s.toLowerCase() && a.alias.toLowerCase() === n.toLowerCase()) : null;
   const look = () => {
@@ -553,14 +1034,14 @@ VIEWS.medaxil = async () => {
     $('#save').disabled = true;
     try {
       const sup = nz($('#sup').value) || null, qn = nz($('#qn').value) || null, f = $('#ph').files[0];
-      const photo = f ? await uploadPhoto(f) : null;
-      const { error } = await sb.from('movements').insert({ doc_date: $('#d').value, type: 'medaxil', item_id: it.id, qty: q, price: p, supplier: sup, invoice_no: nz($('#inv').value) || null, invoice_date: $('#invd').value || null, invoice_name: qn, old_photo: photo });
-      if (error) throw error;
-      let learned = '';
-      if (sup && qn && !findAlias(sup, qn)) { const { data: na, error: ae } = await sb.from('item_aliases').insert({ supplier: sup, alias: qn, item_id: it.id }).select().single(); if (!ae) { aliases.push(na || { supplier: sup, alias: qn, item_id: it.id }); learned = ' · qaimə adı öyrənildi'; } }
-      $('#res').innerHTML = `<div class="msg grn">✅ Mədaxil yazıldı: ${esc(it.name)} × ${q}${learned} <a href="#" id="lbl">Etiket</a></div>`;
-      $('#lbl').onclick = e => { e.preventDefault(); labelDialog([it]); };
-      itemEl.set(null); $('#q').value = ''; if ($('#p')) $('#p').value = ''; $('#qn').value = ''; $('#qs').innerHTML = ''; $('#inv').value = ''; $('#invd').value = ''; $('#ph').value = '';
+      const photo = await prepPhoto(f), ip = $('#iph').files[0];
+      const out = await submit({ kind: 'mv', photo, label: `Mədaxil: ${it.name} × ${q}`, row: { doc_date: $('#d').value, type: 'medaxil', item_id: it.id, qty: q, price: p, supplier: sup, invoice_no: nz($('#inv').value) || null, invoice_date: $('#invd').value || null, invoice_name: qn, old_photo: photo?.path || null } });
+      let learned = '', phNote = '';
+      if (ip) { if (out.queued) phNote = ' Malın şəkli üçün internet lazımdır, sonra əlavə edin.'; else { try { await setItemPhoto(it, ip); phNote = ' · mal şəkli yadda saxlanıldı'; } catch (e2) { phNote = ' · mal şəkli yazılmadı: ' + (e2.message || e2); } } }
+      if (!out.queued && sup && qn && !findAlias(sup, qn)) { const { data: na, error: ae } = await sb.from('item_aliases').insert({ supplier: sup, alias: qn, item_id: it.id }).select().single(); if (!ae) { aliases.push(na || { supplier: sup, alias: qn, item_id: it.id }); learned = ' · qaimə adı öyrənildi'; } }
+      $('#res').innerHTML = out.queued ? okMsg(out, `Mədaxil: ${it.name} × ${q}.${phNote}`) : `<div class="msg grn">✅ Mədaxil yazıldı: ${esc(it.name)} × ${q}${learned}${esc(phNote)} <a href="#" id="lbl">Etiket</a></div>`; saved();
+      if ($('#lbl')) $('#lbl').onclick = e => { e.preventDefault(); labelDialog([it]); };
+      itemEl.set(null); $('#curph').innerHTML = ''; $('#q').value = ''; if ($('#p')) $('#p').value = ''; $('#qn').value = ''; $('#qs').innerHTML = ''; $('#inv').value = ''; $('#invd').value = ''; $('#ph').value = ''; $('#iph').value = '';
     } catch (e) { $('#res').innerHTML = `<div class="msg red">${esc(e.message || e)}</div>`; }
     $('#save').disabled = false;
   };
@@ -577,9 +1058,13 @@ VIEWS.qaytarma = async () => {
   $('#save').onclick = async () => {
     const bus = busEl.get(), it = itemEl.get(), q = kit.kom();
     if (!it || !(q > 0)) { $('#res').innerHTML = '<div class="msg red">Malı seç və sayı yaz.</div>'; return; }
-    const { error } = await sb.from('movements').insert({ doc_date: $('#d').value, type: 'qaytarma', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: bus?.plate || null, mechanic: $('#mech').value.trim() || null, note: $('#note').value.trim() || null });
-    $('#res').innerHTML = error ? `<div class="msg red">${esc(error.message)}</div>` : `<div class="msg grn">✅ Qaytarıldı: ${esc(it.name)} × ${esc(qtyTxt(q, it))}</div>`;
-    if (!error) { itemEl.set(null); $('#q').value = 1; kit.upd(); }
+    $('#save').disabled = true;
+    try {
+      const out = await submit({ kind: 'mv', label: `Qaytarma: ${it.name} × ${q}`, row: { doc_date: $('#d').value, type: 'qaytarma', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: bus?.plate || null, mechanic: $('#mech').value.trim() || null, note: $('#note').value.trim() || null } });
+      $('#res').innerHTML = okMsg(out, `Qaytarıldı: ${it.name} × ${qtyTxt(q, it)}`); saved();
+      itemEl.set(null); $('#q').value = 1; kit.upd();
+    } catch (error) { $('#res').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; }
+    $('#save').disabled = false;
   };
 };
 
@@ -613,11 +1098,9 @@ VIEWS.kocurme = async () => {
     if (err) { $('#res').innerHTML = `<div class="msg red">${err}</div>`; return; }
     $('#save').disabled = true;
     try {
-      const photo = file ? await uploadPhoto(file) : null;
-      const lpv = await lastPriceOf(it);
-      const { error } = await sb.from('movements').insert({ doc_date: $('#d').value, type: 'kocurme', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: to.plate, from_bus: from.plate, mechanic: mech, warn_reason: warn ? why : null, old_photo: photo, note: $('#note').value.trim() || null, price: lpv });
-      if (error) throw error;
-      $('#res').innerHTML = `<div class="msg grn">✅ Köçürmə yazıldı: ${esc(from.plate)} → ${esc(to.plate)} — ${esc(it.name)} × ${esc(qtyTxt(q, it))}</div>`;
+      const photo = await prepPhoto(file);
+      const out = await submit({ kind: 'mv', autoPrice: true, photo, label: `Köçürmə: ${from.plate} → ${to.plate}, ${it.name} × ${q}`, row: { doc_date: $('#d').value, type: 'kocurme', item_id: it.id, qty: q, position: $('#pos').value || null, bus_plate: to.plate, from_bus: from.plate, mechanic: mech, warn_reason: warn ? why : null, old_photo: photo?.path || null, note: $('#note').value.trim() || null } });
+      $('#res').innerHTML = okMsg(out, `Köçürmə yazıldı: ${from.plate} → ${to.plate} — ${it.name} × ${qtyTxt(q, it)}`); saved();
       itemEl.set(null); $('#q').value = 1; kit.upd(); $('#ph').value = ''; $('#why').value = ''; $('#info').innerHTML = ''; $('#whyBox').classList.add('hide');
     } catch (e) { $('#res').innerHTML = `<div class="msg red">Xəta: ${esc(e.message)}</div>`; }
     $('#save').disabled = false;
@@ -646,22 +1129,21 @@ VIEWS.temir = async () => {
       const q = num($('#fq', ov).value), rem = left(r), msg = t => $('#fr', ov).innerHTML = `<div class="msg red">${esc(t)}</div>`;
       if (!(q > 0) || q > rem) return msg(`Say 0-dan böyük və ${rem}-dən çox olmamalıdır.`);
       const note = $('#fn', ov).value.trim();
-      const ret = (r.returned_qty || 0) + (kind === 'back' ? q : 0), scr = (r.scrapped_qty || 0) + (kind === 'hurda' ? q : 0);
-      const st = closeStatus(r, ret, scr), patch = { returned_qty: ret, scrapped_qty: scr, status: st, returned_date: st === 'temirde' ? null : today() };
-      if (kind === 'back') { const v = $('#fv', ov).value.trim(); if (v) patch.repair_vendor = v; if (isAdmin()) { const c = num($('#fc', ov).value); if (c > 0) patch.repair_cost = rnd((r.repair_cost || 0) + c); } }
-      if (note) patch.note = ((r.note ? r.note + '; ' : '') + note);
       $('#fs', ov).disabled = true;
-      const { data: ud, error } = await sb.from('repairs').update(patch).eq('id', r.id).eq('returned_qty', r.returned_qty || 0).eq('scrapped_qty', r.scrapped_qty || 0).select();
-      if (error || !ud || !ud.length) { $('#fs', ov).disabled = false; return msg(error?.message || 'Başqa biri dəyişib, səhifəni yenilə.'); }
-      if (kind === 'back') {
-        const { error: e2 } = await sb.from('movements').insert({ doc_date: today(), type: 'temirden', item_id: r.item_id, qty: q, note: 'Təmirdən qayıtdı (#' + r.id + ')' + (note ? ': ' + note : '') });
-        if (e2) { await sb.from('repairs').update({ returned_qty: r.returned_qty || 0, scrapped_qty: r.scrapped_qty || 0, status: r.status, returned_date: r.returned_date, repair_vendor: r.repair_vendor, note: r.note, ...(isAdmin() ? { repair_cost: r.repair_cost } : {}) }).eq('id', r.id); $('#fs', ov).disabled = false; return msg(e2.message); }
-      }
+      try {
+        const out = await submit({ kind: 'rret', mode: kind, rid: r.id, q, date: today(), note, vendor: kind === 'back' ? $('#fv', ov).value.trim() : '', cost: kind === 'back' && isAdmin() ? (num($('#fc', ov).value) || 0) : 0,
+          label: `${kind === 'back' ? 'Təmirdən qayıtdı' : 'Yararsız'}: ${it?.name || ''} × ${q}`,
+          mv: kind === 'back' ? { doc_date: today(), type: 'temirden', item_id: r.item_id, qty: q, note: 'Təmirdən qayıtdı (#' + r.id + ')' + (note ? ': ' + note : '') } : null }, true);
+        saved(); if (out.queued) toast('Oflayn: yazı saxlanıldı');
+      } catch (e) { $('#fs', ov).disabled = false; return msg(e.message || String(e)); }
       ov.remove(); load();
     };
   };
   const load = async () => {
-    all = await fetchAll(() => sb.from('repairs').select('*').order('sent_date'));
+    try { all = await fetchAll(() => sb.from('repairs').select('*').order('sent_date')); cacheSet('repairs', all); }
+    catch (e) { if (!isNetErr(e)) throw e; all = (await cacheGet('repairs')) || []; $('#res').innerHTML = '<div class="msg yel">Oflayn: siyahı son yenilənmə üzrədir.</div>'; }
+    all = all.map(x => ({ ...x }));
+    for (const q of S.queue) if (q.kind === 'rret' && !q.step) { const x = all.find(y => y.id === q.rid); if (!x) continue; if (q.mode === 'back') x.returned_qty = (x.returned_qty || 0) + q.q; else x.scrapped_qty = (x.scrapped_qty || 0) + q.q; if ((x.returned_qty || 0) + (x.scrapped_qty || 0) >= x.qty) x.status = x.returned_qty > 0 ? 'qayitdi' : 'hurda'; }
     const data = all.filter(r => r.status === 'temirde');
     $('#vendors').innerHTML = [...new Set(all.map(r => r.repair_vendor).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('');
     $('#list').innerHTML = data.length ? `<div class="tw"><table><tr><th>Göndərilib</th><th>Mal</th><th class="n">Say</th><th class="n">Qalıb</th><th>Avtobus</th><th>Harada</th><th>Şəkil</th><th></th></tr>${data.map(r => { const it = itemById(r.item_id); const d = daysBetween(r.sent_date, today()); return `<tr><td>${fmtD(r.sent_date)}<br><span class="muted">${d} gün</span></td><td>${esc(it?.code)} ${esc(it?.name)}</td><td class="n">${esc(qtyCell(r.qty, it))}${(r.returned_qty || r.scrapped_qty) ? `<br><span class="muted">qayıdıb ${r.returned_qty || 0}, yararsız ${r.scrapped_qty || 0}</span>` : ''}</td><td class="n"><b>${left(r)}</b></td><td>${esc(r.bus_plate || '')}</td><td><input data-to="${r.id}" value="${esc(r.sent_to || '')}" style="min-width:110px"></td><td>${r.photo ? `<img class="th" data-ph="${esc(r.photo)}">` : ''}</td><td class="flex"><button class="btn sm" data-back="${r.id}">Qayıtdı</button><button class="btn sm red" data-hurda="${r.id}">Yararsız</button></td></tr>`; }).join('')}</table></div>` : 'Təmirdə hissə yoxdur.';
@@ -684,17 +1166,21 @@ VIEWS.temir = async () => {
   load();
   $('#send').onclick = async () => {
     const it = itemEl.get(), q = num($('#q').value); if (!it || !(q > 0)) return;
-    const photo = $('#ph').files[0] ? await uploadPhoto($('#ph').files[0]) : null;
-    const { data: mv, error } = await sb.from('movements').insert({ doc_date: today(), type: 'mexaric', item_id: it.id, qty: q, note: 'Təmirə göndərildi', old_part: 'yoxdur' }).select().single();
-    if (error) { $('#res').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; return; }
-    await sb.from('repairs').insert({ sent_date: today(), item_id: it.id, qty: q, sent_to: $('#to').value.trim() || null, photo, from_movement: mv.id });
-    $('#res').innerHTML = '<div class="msg grn">✅ Təmirə göndərildi</div>'; itemEl.set(null); load();
+    $('#send').disabled = true;
+    try {
+      const photo = await prepPhoto($('#ph').files[0]);
+      const out = await submit({ kind: 'mv', photo, label: `Təmirə göndər: ${it.name} × ${q}`, row: { doc_date: today(), type: 'mexaric', item_id: it.id, qty: q, note: 'Təmirə göndərildi', old_part: 'yoxdur' }, repair: { sent_date: today(), item_id: it.id, qty: q, sent_to: $('#to').value.trim() || null, photo: photo?.path || null } });
+      $('#res').innerHTML = okMsg(out, 'Təmirə göndərildi'); saved(); itemEl.set(null); $('#ph').value = ''; load();
+    } catch (e) { $('#res').innerHTML = `<div class="msg red">${esc(e.message)}</div>`; }
+    $('#send').disabled = false;
   };
 };
 
 VIEWS.qaliq = async () => {
-  const st = await fetchAll(() => sb.from('stock').select('*').order('code'));
-  $('#main').innerHTML = `<div class="card"><div class="flex"><h2 style="margin:0">Anbar qalığı</h2><input id="f" placeholder="Axtar…" style="max-width:240px"><label class="flex" style="margin:0"><input type="checkbox" id="nz" style="width:auto"> yalnız qalığı olanlar</label><label class="flex" style="margin:0"><input type="checkbox" id="lw" style="width:auto"> az qalanlar</label>
+  let st, offQ = false;
+  try { st = await fetchAll(() => sb.from('stock').select('*').order('code')); setStockMap(st); cacheSet('stock', st); }
+  catch (e) { if (!isNetErr(e) || !S.stockMap.size) throw e; st = [...S.stockMap.values()]; offQ = true; }
+  $('#main').innerHTML = `${offQ ? `<div class="msg yel">Oflayn: qalıq son yenilənmə (${hhmm(S.syncedAt) || '—'}) üzrədir.</div>` : ''}<div class="card"><div class="flex"><h2 style="margin:0">Anbar qalığı</h2><input id="f" placeholder="Axtar…" style="max-width:240px"><label class="flex" style="margin:0"><input type="checkbox" id="nz" style="width:auto"> yalnız qalığı olanlar</label><label class="flex" style="margin:0"><input type="checkbox" id="lw" style="width:auto"> az qalanlar</label>
   ${isAdmin() ? '<button class="btn sec sm noprint" id="sayim">Sayım rejimi</button>' : ''}<button class="btn sec sm noprint" onclick="print()">Çap</button></div>
   <p class="muted">Qalıq proqramda yazılan mədaxil, məxaric, qaytarma, təmirdən qayıdış və sayımdan hesablanır. Dəftərin köhnə tarixçəsi qalığa daxil deyil — başlanğıc qalıq ilk sayımla yazılır. Əlavə yağ, nakladka tərəfləri kimi mallar ayrıca görünmür — onların çıxışı əsas maldan (məs. 15W40 YAG, DAEWO NAKLADKA) silinir.</p>
   <div class="tw"><table id="t"></table></div><div id="more" class="flex noprint" style="margin-top:10px"></div><div id="sres"></div></div>`;
@@ -702,7 +1188,8 @@ VIEWS.qaliq = async () => {
   const draw = () => {
     const f = $('#f').value.toLocaleUpperCase('az'), nz = $('#nz').checked, lw = $('#lw').checked;
     const rows = st.filter(r => !r.stock_item_id && !itemById(r.id)?.archived && (!f || hasQ(r.code + ' ' + r.name, f)) && (!nz || r.qty != 0) && (!lw || (r.min_qty != null && r.qty < r.min_qty)));
-    $('#t').innerHTML = `<tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th>Vahid</th><th class="n">Min.</th>${sayim ? '<th class="n">Real say</th>' : ''}</tr>` + rows.slice(0, lim).map(r => `<tr class="${r.min_qty != null && r.qty < r.min_qty ? 'low' : ''}"><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${r.qty}</td><td>${esc(r.unit)}</td><td class="n">${r.min_qty ?? ''}</td>${sayim ? `<td class="n"><input data-s="${r.id}" style="width:80px" inputmode="decimal"></td>` : ''}</tr>`).join('') ;
+    $('#t').innerHTML = `<tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th>Vahid</th><th class="n">Min.</th>${sayim ? '<th class="n">Real say</th>' : ''}</tr>` + rows.slice(0, lim).map(r => `<tr class="${r.min_qty != null && r.qty < r.min_qty ? 'low' : ''}"><td>${thumbHTML(itemById(r.id))}${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${r.qty}</td><td>${esc(r.unit)}</td><td class="n">${r.min_qty ?? ''}</td>${sayim ? `<td class="n"><input data-s="${r.id}" style="width:80px" inputmode="decimal"></td>` : ''}</tr>`).join('') ;
+    lazyThumbs($('#t'));
     $('#more').innerHTML = `<span class="muted">${Math.min(lim, rows.length)} / ${rows.length} göstərilir</span>${rows.length > lim ? '<button class="btn sec sm" id="m1">Daha 300</button><button class="btn sec sm" id="m2">Hamısını göstər</button>' : ''}`;
     if ($('#m1')) { $('#m1').onclick = () => { lim += 300; draw(); }; $('#m2').onclick = () => { lim = rows.length; draw(); }; }
   };
@@ -725,9 +1212,11 @@ const csvOf = rows => '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').repla
 const sgn = d => (d > 0 ? '+' : '') + rnd(d);
 const dcls = d => d < 0 ? 'color:var(--red);font-weight:650' : d > 0 ? 'color:var(--grn);font-weight:650' : 'color:var(--muted)';
 VIEWS.sayim = async () => {
-  const { data: ss, error } = await sb.from('count_sessions').select('*').order('id', { ascending: false }).limit(50);
-  if (error) throw error;
-  $('#main').innerHTML = `<div class="card"><h2>Sayım — anbarın sayılması</h2>
+  const rs = await sb.from('count_sessions').select('*').order('id', { ascending: false }).limit(50);
+  let ss = rs.data, offS = false;
+  if (rs.error) { if (!isNetErr(rs.error)) throw rs.error; ss = (await cacheGet('sessions')) || []; offS = true; } else cacheSet('sessions', ss);
+  if (S.pendingItem && S.pendingPage === 'sayim') { const op = (ss || []).find(x => x.status === 'acik'); if (op) return countSession(op.id); }
+  $('#main').innerHTML = `${offS ? '<div class="msg yel">Oflayn: sayımlar son yenilənmə üzrədir. Yeni sayım açmaq üçün internet lazımdır.</div>' : ''}${S.pendingItem && S.pendingPage === 'sayim' ? `<div class="msg info">Mal: <b>${esc(S.pendingItem.name)}</b>. Açıq sayım yoxdur, əvvəl yeni sayım başlat.</div>` : ''}<div class="card"><h2>Sayım — anbarın sayılması</h2>
   <p class="muted">Yeni sayım aç, malları skan et və ya seçib real sayı yaz. Sətirlər qaralama kimi yazılır, qalığa yalnız admin təsdiqləyəndə təsir edir.</p>
   <div class="row"><div><label>Tarix</label><input type="date" id="sd" value="${today()}"></div><div><label>Qeyd</label><input id="sn" placeholder="məs. Dekabr sayımı"></div></div>
   <button class="btn" id="snew">Yeni sayım başlat</button><div id="sres"></div></div>
@@ -735,25 +1224,41 @@ VIEWS.sayim = async () => {
   $('#snew').onclick = async () => {
     $('#snew').disabled = true;
     const { data, error } = await sb.from('count_sessions').insert({ doc_date: $('#sd').value || today(), note: $('#sn').value.trim() || null }).select().single();
-    if (error) { $('#sres').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; $('#snew').disabled = false; return; }
+    if (error) { $('#sres').innerHTML = `<div class="msg red">${esc(isNetErr(error) ? 'Yeni sayım açmaq üçün internet lazımdır.' : error.message)}</div>`; $('#snew').disabled = false; return; }
     countSession(data.id);
   };
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => countSession(+b.dataset.open));
 };
 async function countSession(id) {
   $('#main').innerHTML = '<div class="card muted">Yüklənir…</div>';
-  const [{ data: ses, error: e1 }, st, recent] = await Promise.all([
-    sb.from('count_sessions').select('*').eq('id', id).single(),
-    fetchAll(() => sb.from('stock').select('id,qty,stock_item_id')),
-    sb.rpc('recent_item_ids', { p_days: 90 }).then(r => r.data || [])
-  ]);
-  if (e1) throw e1;
+  let ses, st, recent = [];
+  try {
+    const rr = await Promise.all([
+      sb.from('count_sessions').select('*').eq('id', id).single(),
+      fetchAll(() => sb.from('stock').select('id,qty,stock_item_id')),
+      sb.rpc('recent_item_ids', { p_days: 90 }).then(r => r.data || [])
+    ]);
+    if (rr[0].error) throw rr[0].error;
+    ses = rr[0].data; st = rr[1]; recent = rr[2]; cacheSet('ses:' + id, ses);
+  } catch (e) {
+    if (!isNetErr(e)) throw e;
+    ses = await cacheGet('ses:' + id); if (!ses || !S.stockMap.size) throw new Error('Bu sayım oflayn açılmır. Əvvəl internetlə açın.');
+    st = [...S.stockMap.values()];
+  }
   const sys = Object.fromEntries(st.map(r => [r.id, r.qty]));
   const rec = new Set(recent.map(id => { const i = itemById(id); return i?.stock_item_id || id; }));
   const universe = S.items.filter(i => !i.archived && !i.stock_item_id && ((sys[i.id] || 0) !== 0 || rec.has(i.id)));
   let lines = [], filt = 'all';
   const open = () => ses.status === 'acik';
-  const load = async () => { lines = await fetchAll(() => sb.from('count_lines').select('*').eq('session_id', id).order('id')); };
+  const load = async () => {
+    let base;
+    try { base = await fetchAll(() => sb.from('count_lines').select('*').eq('session_id', id).order('id')); cacheSet('lines:' + id, base); }
+    catch (e) { if (!isNetErr(e)) throw e; base = (await cacheGet('lines:' + id)) || []; }
+    lines = base.map(x => ({ ...x })); let k = 0;
+    for (const q of S.queue) { if (q.kind !== 'cl' || q.session_id !== id) continue;
+      if (q.existing_id > 0) { const x = lines.find(y => y.id === q.existing_id); if (x) Object.assign(x, q.row, { _pending: true }); }
+      else if (!lines.some(y => y.client_id === q.client_id)) lines.push({ id: -(++k), session_id: id, client_id: q.client_id, ...q.row, _pending: true }); }
+  };
   await load();
   const draw = () => {
     const byItem = Object.fromEntries(lines.filter(l => l.item_id).map(l => [l.item_id, l]));
@@ -773,12 +1278,15 @@ async function countSession(id) {
     <div class="card"><div class="flex noprint"><button class="btn sm ${filt === 'all' ? '' : 'sec'}" data-f="all">Hamısı (${lines.length})</button><button class="btn sm ${filt === 'unc' ? '' : 'sec'}" data-f="unc">Sayılmayanlar (${unc.length})</button><button class="btn sm ${filt === 'diff' ? '' : 'sec'}" data-f="diff">Fərqlilər</button></div>
     <div class="tw" style="margin-top:10px"><table>${filt === 'unc'
       ? `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th></th></tr>${unc.slice(0, 200).map(i => `<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(qtyCell(sys[i.id] || 0, i))} ${esc(i.unit)}</td><td>${open() ? `<button class="btn sm sec" data-pick="${i.id}">Say</button>` : ''}</td></tr>`).join('')}${unc.length > 200 ? `<tr><td colspan="4" class="muted">… daha ${unc.length - 200} mal (ad üzrə axtarıb sayın)</td></tr>` : ''}`
-      : `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th class="n">Sayılan</th><th class="n">Fərq</th><th></th></tr>${shown.map(l => { const it = itemById(l.item_id), d = diffOf(l); return l.item_id ? `<tr><td>${esc(it?.code)}</td><td>${esc(it?.name)}</td><td class="n">${esc(qtyTxt(l.system_qty || 0, it))}</td><td class="n">${esc(qtyTxt(l.counted_qty, it))}</td><td class="n" style="${dcls(d)}">${sgn(d)}</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>` : `<tr><td><span class="tag">siyahıda yox</span></td><td>${esc(l.free_name)}${l.note ? ` <span class="muted">(${esc(l.note)})</span>` : ''}</td><td class="n">—</td><td class="n">${l.counted_qty}</td><td class="n">—</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Sətir yoxdur.</td></tr>'}`}</table></div></div>`;
+      : `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th class="n">Sayılan</th><th class="n">Fərq</th><th></th></tr>${shown.map(l => { const it = itemById(l.item_id), d = diffOf(l); return l.item_id ? `<tr><td>${esc(it?.code)}</td><td>${esc(it?.name)}</td><td class="n">${esc(qtyTxt(l.system_qty || 0, it))}</td><td class="n">${esc(qtyTxt(l.counted_qty, it))}</td><td class="n" style="${dcls(d)}">${sgn(d)}${l._pending ? ' <span class="tag">göndərilməyib</span>' : ''}</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>` : `<tr><td><span class="tag">siyahıda yox</span></td><td>${esc(l.free_name)}${l.note ? ` <span class="muted">(${esc(l.note)})</span>` : ''}</td><td class="n">—</td><td class="n">${l.counted_qty}</td><td class="n">—</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Sətir yoxdur.</td></tr>'}`}</table></div></div>`;
     $('#bk').onclick = () => VIEWS.sayim();
     document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; draw(); });
     $('#csv').onclick = () => dlFile(`Sayim ${id} ${ses.doc_date}.csv`, csvOf(csvRows()), 'text/csv');
     if ($('#act')) $('#act').onclick = actView;
-    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Sətir silinsin?')) return; await sb.from('count_lines').delete().eq('id', b.dataset.del); await load(); draw(); });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Sətir silinsin?')) return;
+      if (+b.dataset.del < 0) { const l = lines.find(x => String(x.id) === b.dataset.del); if (l) await IDB.qDel(l.client_id); await refreshQueue(); }
+      else { if (!navigator.onLine) { alert('Silmək üçün internet lazımdır.'); return; } await sb.from('count_lines').delete().eq('id', b.dataset.del); }
+      await load(); draw(); });
     if (open()) bindForm(byItem);
     if ($('#conf')) $('#conf').onclick = confirmAll;
     if ($('#clbl')) $('#clbl').onclick = () => labelDialog(lines.filter(l => l.item_id && l.counted_qty > 0).map(l => itemById(l.item_id)));
@@ -790,22 +1298,26 @@ async function countSession(id) {
     itemEl.addEventListener('mousedown', () => setTimeout(info, 250)); $('#item input').addEventListener('input', () => setTimeout(info, 50)); $('#q').addEventListener('input', info);
     new MutationObserver(info).observe(itemEl, { attributes: true, attributeFilter: ['data-val'] });
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { itemEl.set(itemById(+b.dataset.pick)); info(); scrollTo(0, 0); $('#q').focus(); });
+    usePending(itemEl, 'sayim');
     $('#ls').onclick = async () => {
       const it = itemEl.get(), v = num($('#q').value);
       if (!it || !(v >= 0) || $('#q').value.trim() === '') { $('#lres').innerHTML = '<div class="msg red">Malı seç və sayı yaz.</div>'; return; }
       const k = pcsOf(it), counted = k ? rnd(v / k) : v, ex = byItem[it.id];
       const row = { item_id: it.id, system_qty: sys[it.id] || 0, counted_qty: counted, note: $('#ln').value.trim() || null };
       $('#ls').disabled = true;
-      const { error } = ex ? await sb.from('count_lines').update(row).eq('id', ex.id) : await sb.from('count_lines').insert({ session_id: id, ...row });
-      if (error) { $('#lres').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; $('#ls').disabled = false; return; }
-      await load(); draw(); $('#lres').innerHTML = `<div class="msg grn">✅ ${esc(it.name)}: ${esc(qtyTxt(counted, it))}</div>`;
+      const pend = S.queue.find(q => q.kind === 'cl' && q.session_id === id && q.row.item_id === it.id);
+      let out;
+      try { out = await submit({ ...(pend || {}), kind: 'cl', session_id: id, existing_id: pend ? pend.existing_id : (ex && ex.id > 0 ? ex.id : 0), row, label: `Sayım №${id}: ${it.name} = ${counted}` }); }
+      catch (error) { $('#lres').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; $('#ls').disabled = false; return; }
+      await load(); draw(); $('#lres').innerHTML = okMsg(out, `${it.name}: ${qtyTxt(counted, it)}`); saved();
     };
     $('#fs').onclick = async () => {
       const n = $('#fn').value.trim(), v = num($('#fq').value);
       if (!n || !(v >= 0) || $('#fq').value.trim() === '') { $('#lres').innerHTML = '<div class="msg red">Ad və say yaz.</div>'; return; }
-      const { error } = await sb.from('count_lines').insert({ session_id: id, item_id: null, free_name: n, system_qty: null, counted_qty: v, note: $('#fz').value.trim() || null });
-      if (error) { $('#lres').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; return; }
-      await load(); draw(); $('#lres').innerHTML = `<div class="msg grn">✅ ${esc(n)}: ${v}</div>`;
+      let out;
+      try { out = await submit({ kind: 'cl', session_id: id, existing_id: 0, label: `Sayım №${id}: ${n} = ${v}`, row: { item_id: null, free_name: n, system_qty: null, counted_qty: v, note: $('#fz').value.trim() || null } }); }
+      catch (error) { $('#lres').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; return; }
+      await load(); draw(); $('#lres').innerHTML = okMsg(out, `${n}: ${v}`); saved();
     };
   };
   const confirmAll = async () => {
@@ -1403,6 +1915,7 @@ VIEWS.idxal = async () => {
 
 // ---------- auth ----------
 function loginView(msg = '') {
+  lsDel('gac_user');
   $('#app').innerHTML = `<div class="lwrap"><div class="card login"><div class="logo">GAC</div><h2>GAC Anbar</h2><p class="muted" style="margin:0 0 8px">General Auto Company — anbar və təmir uçotu</p>${msg}<label>İstifadəçi adı və ya e-poçt</label><input id="em" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="istifadəçi adı"><label>Parol</label><input id="pw" type="text" name="gac-kod" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;text-security:disc"><label class="flex" style="margin-top:8px;font-weight:400"><input type="checkbox" id="shpw"> Parolu göstər</label><button class="btn" id="li" style="width:100%;justify-content:center">Daxil ol</button></div></div>`;
   const go = async () => {
     let em = $('#em').value.trim().toLowerCase(); if (!em.includes('@')) em += '@gac.az';
@@ -1414,12 +1927,15 @@ function loginView(msg = '') {
   $('#em').onkeydown = e => e.key === 'Enter' && $('#pw').focus();
 }
 async function start() {
-  const { data: { session } } = await sb.auth.getSession();
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) { }
+  if (!session && !navigator.onLine) { const u = lsGet('gac_user'); if (u) session = { user: u }; }
   if (!session) return loginView();
-  S.user = session.user;
+  S.user = session.user; lsSet('gac_user', { id: S.user.id, email: S.user.email });
   try {
-    const { data: pr, error } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
-    if (error) throw error;
+    const { data: pr0, error } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
+    let pr = pr0;
+    if (error) { const cp = lsGet('gac_prof_' + S.user.id); if (isNetErr(error) && cp) pr = cp; else throw error; } else if (pr) lsSet('gac_prof_' + S.user.id, pr);
     S.profile = pr;
     if (!pr) {
       const em = S.user.email || '', nm = em.replace(/@gac\.az$/i, '');
@@ -1434,7 +1950,14 @@ async function start() {
   }
 }
 start();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // CDN kitabxanalarını (supabase-js və s.) oflayn üçün saxlatdırır
+  window.addEventListener('load', () => navigator.serviceWorker.ready.then(reg => {
+    const urls = performance.getEntriesByType('resource').map(e => e.name).filter(u => /^https:\/\/cdn\.jsdelivr\.net\//.test(u));
+    if (reg.active && urls.length) reg.active.postMessage({ type: 'warm', urls });
+  }).catch(() => {}));
+}
 </script>
 </body>
 </html>
