@@ -1,5 +1,5 @@
 // GAC Anbar — service worker: səhifə şəbəkədən (olmasa yaddaşdan), CDN kitabxanaları ilk istifadədən sonra yaddaşda
-const C = 'gac-anbar-v7', CDN = 'gac-cdn-v7';
+const C = 'gac-anbar-v8', CDN = 'gac-cdn-v7';
 // supabase-js, html5-qrcode, jsPDF, qrcode-generator, SheetJS: hamısı jsDelivr-dən gəlir
 const CDN_HOSTS = ['cdn.jsdelivr.net'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png']))); });
