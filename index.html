@@ -2054,20 +2054,17 @@ VIEWS.hesabat = async () => {
   $('#run').onclick = async () => {
     $('#out').innerHTML = '<div class="card muted">Hesablanır…</div>';
     const a = $('#a').value, b = $('#b').value, bus = busEl.get();
-    const lp = Object.fromEntries((await fetchAll(() => sb.from('last_price').select('*'))).map(r => [r.item_id, r.price]));
-    const mv = await fetchAll(() => { let q = sb.from('movements').select(mvSel('doc_date,bus_plate,item_id,qty,source,position')).in('type', ['mexaric']).eq('cancelled', false).gte('doc_date', a).lte('doc_date', b).not('bus_plate', 'is', null).order('doc_date'); if (bus) q = q.eq('bus_plate', bus.plate); return q; });
-    const ret = await fetchAll(() => { let q = sb.from('movements').select(mvSel('doc_date,bus_plate,item_id,qty')).eq('type', 'qaytarma').eq('cancelled', false).gte('doc_date', a).lte('doc_date', b).not('bus_plate', 'is', null); if (bus) q = q.eq('bus_plate', bus.plate); return q; });
-    const ko = await fetchAll(() => { let q = sb.from('movements').select(mvSel('doc_date,bus_plate,from_bus,item_id,qty')).eq('type', 'kocurme').eq('cancelled', false).gte('doc_date', a).lte('doc_date', b); if (bus) q = q.or(`bus_plate.eq."${bus.plate}",from_bus.eq."${bus.plate}"`); return q; });
-    mvFix(mv); mvFix(ret); mvFix(ko);
-    const pr = m => m.price ?? unitPrice(itemById(m.item_id), lp);
-    const rp = repFix(await fetchAll(() => { let q = sb.from('repairs').select(repSel('item_id,bus_plate,sent_date,returned_date,repair_vendor')).not('bus_plate', 'is', null); if (bus) q = q.eq('bus_plate', bus.plate); return q; })).filter(r => r.repair_cost > 0 && (r.returned_date || r.sent_date) >= a && (r.returned_date || r.sent_date) <= b);
-    let noPrice = 0;
-    const rows = mv.map(m => { const it = itemById(m.item_id), p = pr(m); if (p == null) noPrice++; return { d: m.doc_date, bus: m.bus_plate, code: it?.code, name: (it?.name || '') + (m.position ? ' — ' + m.position : ''), unit: it?.unit, q: m.qty, qd: qtyCell(m.qty, it), p, s: p == null ? 0 : p * m.qty }; });
-    ret.forEach(r => { const it = itemById(r.item_id), p = r.price ?? unitPrice(it, lp); rows.push({ d: r.doc_date, bus: r.bus_plate, code: it?.code, name: (it?.name || '') + ' (qaytarma)', unit: it?.unit, q: -r.qty, qd: qtyCell(-r.qty, it), p, s: p == null ? 0 : -p * r.qty }); });
-    ko.forEach(m => { const it = itemById(m.item_id), p = pr(m); if (p == null) noPrice++;
-      if (!bus || m.bus_plate === bus.plate) rows.push({ d: m.doc_date, bus: m.bus_plate, code: it?.code, name: (it?.name || '') + ` (köçürmə: ${m.from_bus}-dən)`, unit: it?.unit, q: m.qty, qd: qtyCell(m.qty, it), p, s: p == null ? 0 : p * m.qty });
-      if (!bus || m.from_bus === bus.plate) rows.push({ d: m.doc_date, bus: m.from_bus, code: it?.code, name: (it?.name || '') + ` (köçürmə: ${m.bus_plate}-ə söküldü)`, unit: it?.unit, q: -m.qty, qd: qtyCell(-m.qty, it), p, s: p == null ? 0 : -p * m.qty }); });
-    rp.forEach(r => rows.push({ d: r.returned_date || r.sent_date, bus: r.bus_plate, code: '', name: `Təmir xərci — ${itemById(r.item_id)?.name || ''}${r.repair_vendor ? ' (' + r.repair_vendor + ')' : ''}`, unit: '', q: 1, qd: 1, p: r.repair_cost, s: r.repair_cost }));
+    // v10: bütün hesablama bazada (bus_cost_report, security invoker) — bir sorğu; qiymət görünürlüyü RLS/can_see_prices ilə eynidir
+    const { data: rep, error: repErr } = await sb.rpc('bus_cost_report', { date_from: a, date_to: b, bus: bus ? bus.plate : null });
+    if (repErr || !rep) { $('#out').innerHTML = `<div class="card"><div class="msg red">Hesabat xətası: ${esc(repErr?.message || 'boş cavab')}</div></div>`; return; }
+    const noPrice = rep.no_price || 0;
+    const rows = (rep.lines || []).map(l => { const it = itemById(l.item_id);
+      let name = (it?.name || '') + (l.k === 'mexaric' && l.pos ? ' — ' + l.pos : '');
+      if (l.k === 'qaytarma') name += ' (qaytarma)';
+      else if (l.k === 'kocurme_to') name += ` (köçürmə: ${l.other}-dən)`;
+      else if (l.k === 'kocurme_from') name += ` (köçürmə: ${l.other}-ə söküldü)`;
+      else if (l.k === 'temir') return { d: l.d, bus: l.bus, code: '', name: `Təmir xərci — ${it?.name || ''}${l.vendor ? ' (' + l.vendor + ')' : ''}`, unit: '', q: 1, qd: 1, p: l.s, s: l.s };
+      return { d: l.d, bus: l.bus, code: it?.code, name, unit: it?.unit, q: l.q, qd: qtyCell(l.q, it), p: l.p, s: l.s }; });
     rows.sort((x, y) => (x.d || '').localeCompare(y.d || ''));
     const warnP = noPrice ? `<div class="msg yel">${noPrice} sətirdə qiymət yoxdur (cəmə 0 kimi düşür). Qiymətləri "Mallar" bölməsində və ya mədaxildə yaz.</div>` : '';
     if (bus) {
@@ -2076,8 +2073,7 @@ VIEWS.hesabat = async () => {
       lastRows = rows.map(r => [fmtD(r.d), r.code, r.name, r.qd ?? r.q, r.unit, r.p ?? '', Math.round(r.s * 100) / 100]);
       $('#out').innerHTML = `<div class="card"><h2>${esc(bus.plate)} ${esc(bus.brand || '')} — ${fmtD(a)}–${fmtD(b)} <a href="#" data-card="${esc(bus.plate)}" class="muted" style="font-size:13px">avtobus kartı</a></h2>${warnP}<div class="msg info">Cəmi: <b>${money(tot)} ₼</b> · ${rows.length} sətir</div><div class="tw"><table><tr>${lastHead.map((h, i) => `<th class="${i >= 3 && i != 4 ? 'n' : ''}">${h}</th>`).join('')}</tr>${rows.map(r => `<tr><td>${fmtD(r.d)}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${esc(r.qd ?? r.q)}</td><td>${esc(r.unit)}</td><td class="n">${r.p == null ? '—' : money(r.p)}</td><td class="n">${money(r.s)}</td></tr>`).join('')}<tr><th colspan="6">Cəmi</th><th class="n">${money(tot)}</th></tr></table></div></div>`;
     } else {
-      const by = {}; rows.forEach(r => { const x = by[r.bus] ||= { n: 0, s: 0 }; x.n++; x.s += r.s; });
-      const list = Object.entries(by).map(([p, x]) => ({ p, brand: S.buses.find(b => b.plate === p)?.brand || '—', ...x })).sort((x, y) => y.s - x.s);
+      const list = (rep.by_bus || []).map(x => ({ p: x.bus, brand: S.buses.find(b => b.plate === x.bus)?.brand || '—', n: x.n, s: x.s }));
       const br = {}; list.forEach(x => { br[x.brand] = (br[x.brand] || 0) + x.s; });
       const tot = list.reduce((s, x) => s + x.s, 0);
       lastHead = ['Avtobus', 'Marka', 'Çıxış sayı', 'Məbləğ'];
