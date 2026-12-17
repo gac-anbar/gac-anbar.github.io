@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GAC Anbar</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if(localStorage.getItem('gac_dark')==='1')document.documentElement.classList.add('dark')}catch(e){}</script>
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -349,6 +350,39 @@ body.more-open{overflow:hidden}
 @media print{body.printing-doc>*:not(#docPrint){display:none!important}body.printing-doc #docPrint{position:static;left:auto;display:block;width:auto}}
 
 
+
+/* ===== v14: səslə axtarış, tez-tez verilənlər, gecə rejimi ===== */
+.pick .mic{position:absolute;top:5px;bottom:5px;right:5px;width:40px;margin:0;padding:0;border:1px solid #d0d5dd;background:#f9fafb;border-radius:7px;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pick.has-skan .mic{right:78px}
+.pick.has-mic>input{padding-right:52px}
+.pick.has-skan.has-mic>input{padding-right:124px}
+.pick .mic.on{background:#c7321a;border-color:#c7321a;color:#fff;animation:micp 1s infinite}
+@keyframes micp{50%{opacity:.6}}
+.topi{margin:10px 0 4px;padding:10px;border-radius:12px;background:var(--secbg);border:1px dashed var(--sec)}
+.topi .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.topi .chips button{border:1px solid var(--sec);background:#fff;color:var(--secdk);border-radius:18px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+.topi .chips button small{color:var(--muted);font-weight:500;margin-left:4px}
+.topi .chips button:active{background:var(--sec);color:#fff}
+html.dark{color-scheme:dark;--bg:#0e131d;--card:#172031;--ink:#e7ecf4;--muted:#9eabbf;--line:#2b3548;--accbg:#1c2a45;--redbg:#3d1d17;--yelbg:#3b2f10;--grnbg:#12301f;--purbg:#2a2047;--tealbg:#0f302d;
+--b-esas:#1b2a4d;--b-mexaric:#3b1e1a;--b-medaxil:#14301f;--b-qaytarma:#24224a;--b-kocurme:#2e1d42;--b-temir:#13303a;--b-sayim:#243113;--b-qaliq:#1d2b3f;--b-avtokart:#1d2b3f;--b-sifaris:#33280f;--b-hereketler:#1d2b3f;--b-hesabat:#1d2b3f;--b-xeber:#3b1e1a;--b-sekilsiz:#33280f;--b-mallar:#1d2b3f;--b-avtobuslar:#1d2b3f;--b-qaime:#1d2b3f;--b-jurnal:#1d2b3f;--b-istifadeci:#1d2b3f;--b-idxal:#1d2b3f}
+html.dark body{background:var(--bg)!important;color:var(--ink)}
+html.dark .card,html.dark nav,html.dark nav button,html.dark input,html.dark select,html.dark textarea,html.dark .btn.sec,html.dark .pick .list,html.dark .pick .skan,html.dark .pick .mic,html.dark .skan-s,html.dark .kpi,html.dark .qa button,html.dark .bigbtn,html.dark .sheet,html.dark .more-grid button,html.dark #bnav,html.dark .dl,html.dark .more-panel,html.dark .more-x,html.dark .sbar .sb-err,html.dark .topi .chips button,html.dark input[type=file]::file-selector-button{background:var(--card)!important;color:var(--ink);border-color:var(--line)}
+html.dark .btn.sec,html.dark .topi .chips button{color:color-mix(in srgb,var(--sec) 45%,#fff)!important;border-color:color-mix(in srgb,var(--sec) 70%,#000)!important}
+html.dark h2,html.dark .ph h1,html.dark .dochead td,html.dark th{color:color-mix(in srgb,var(--sec) 40%,#fff)!important}
+html.dark th{background:#1f2a3d!important}
+html.dark td{border-color:var(--line)}
+html.dark tbody tr:hover td,html.dark table tr:hover td{background:#1c2638}
+html.dark .pick .list div{border-color:var(--line)}
+html.dark .kpi .k,html.dark .kpi .v,html.dark .kpi .s,html.dark .qa button,html.dark .bigbtn{color:var(--ink)!important}
+html.dark .msg{color:var(--ink)}
+html.dark .sbar{background:#3b2f10;border-color:#6b5420;color:#f5dfa8}
+html.dark .sbar.off{background:#3d1d17;border-color:#7a3426;color:#f6c4bb}
+html.dark .dl.err{background:#2e1814!important}
+html.dark .muted,html.dark .pick .list small{color:var(--muted)}
+html.dark a{color:#8fb4ff}
+html.dark img.ith,html.dark .sh-ph{background:#0e131d}
+html.dark label{color:#c9d2e0}
+html.dark .card{border-top-color:var(--sec)!important}
 </style>
 </head>
 <body>
@@ -715,6 +749,22 @@ function picker(el, kind, onPick, only) {
     inp.addEventListener('input', () => setTimeout(tryExact, 0)); inp.addEventListener('change', tryExact);
   }
   el.pickCode = pickCode;
+  // səslə axtarış (telefonun öz tanıması; internet lazımdır)
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    el.classList.add('has-mic');
+    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'mic noprint'; mb.title = 'Səslə axtar'; mb.setAttribute('aria-label', 'Səslə axtar'); mb.textContent = '🎤'; el.appendChild(mb);
+    let rec = null;
+    mb.onclick = () => {
+      if (rec) { try { rec.stop(); } catch (e) { } return; }
+      rec = new SR(); rec.lang = 'az-AZ'; rec.interimResults = false; rec.maxAlternatives = 1;
+      mb.classList.add('on');
+      rec.onresult = e => { let t = (e.results[0][0].transcript || '').trim(); if (kind === 'bus') t = t.replace(/\s+/g, ''); inp.value = t; el.dataset.val = ''; onPick && onPick(null); inp.focus(); show(); };
+      rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast(e.error === 'not-allowed' ? 'Mikrofona icazə verilməyib' : 'Səs tanınmadı (' + e.error + ')'); };
+      rec.onend = () => { mb.classList.remove('on'); rec = null; };
+      try { rec.start(); } catch (e) { mb.classList.remove('on'); rec = null; }
+    };
+  }
   inp.addEventListener('input', () => { el.dataset.val = ''; show(); onPick && onPick(null); });
   inp.addEventListener('focus', show);
   inp.addEventListener('blur', () => setTimeout(() => list.classList.add('hide'), 200));
@@ -809,6 +859,9 @@ const MVT = { mexaric: 'Məxaric', medaxil: 'Mədaxil', qaytarma: 'Qaytarma', te
 // ---------- səs / titrəmə / ✓ ----------
 const soundOn = () => { try { return localStorage.getItem('gac_snd') !== '0'; } catch (e) { return true; } };
 const paintSnd = () => document.querySelectorAll('[data-snd]').forEach(b => { b.textContent = 'Səs: ' + (soundOn() ? 'açıq' : 'bağlı'); b.setAttribute('aria-pressed', String(soundOn())); });
+const darkOn = () => document.documentElement.classList.contains('dark');
+const paintDark = () => document.querySelectorAll('[data-dark]').forEach(b => { b.textContent = darkOn() ? '☀️ Gündüz rejimi' : '🌙 Gecə rejimi'; });
+const toggleDark = () => { const on = !darkOn(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('gac_dark', on ? '1' : '0'); } catch (e) { } paintDark(); };
 const toggleSound = () => { const on = !soundOn(); try { localStorage.setItem('gac_snd', on ? '1' : '0'); } catch (e) { } paintSnd(); if (on) tone('ok'); };
 let AC = null;
 function tone(kind) {
@@ -874,13 +927,13 @@ function moreSheet() {
   const ov = document.createElement('div'); ov.id = 'moreOv'; ov.className = 'noprint';
   ov.innerHTML = `<div class="more-panel${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-label="Daha çox"><div class="more-head"><div style="flex:1;min-width:0"><h2>Daha çox</h2><div class="upd2">${esc(nm)} · ${esc(ROLE_LBL[myRole()] || '')} <span id="updM"></span></div></div><button class="more-x" id="mrx" type="button" aria-label="Bağla">✕</button></div>
   <div class="more-grid" style="--cols:${cols}">${pages.map(p => `<button type="button" data-mp="${p[0]}" style="--tc:var(--c-${p[0]});--tb:var(--b-${p[0]});--td:var(--d-${p[0]})"><span class="tic">${ico(p[0])}</span><span>${p[1]}</span>${p[0] === 'sekilsiz' ? '<i class="bdg hide" data-bdg="sekilsiz"></i>' : ''}</button>`).join('')}</div>
-  <div class="more-foot"><button class="btn sec" data-snd id="sndM" type="button"></button><button class="btn sec" id="lgM" type="button">${ico('logout')} Çıxış</button></div></div>`;
+  <div class="more-foot"><button class="btn sec" data-snd id="sndM" type="button"></button><button class="btn sec" data-dark id="drkM" type="button"></button><button class="btn sec" id="lgM" type="button">${ico('logout')} Çıxış</button></div></div>`;
   document.body.appendChild(ov); document.body.classList.add('more-open');
   history.pushState({ gacMore: 1 }, '', location.href); S.moreHist = true;
   ov.addEventListener('click', e => { if (e.target === ov) closeMore(); });
   $('#mrx', ov).onclick = () => closeMore();
   ov.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { const p = b.dataset.mp; S.moreHist = false; closeMore(true); history.replaceState(null, '', location.pathname + location.search + '#' + p); go(p); });
-  $('#sndM', ov).onclick = toggleSound; $('#lgM', ov).onclick = () => { closeMore(); doLogout(); }; paintSnd(); renderBar(); paintBadges();
+  $('#sndM', ov).onclick = toggleSound; $('#drkM', ov).onclick = toggleDark; paintDark(); $('#lgM', ov).onclick = () => { closeMore(); doLogout(); }; paintSnd(); renderBar(); paintBadges();
 }
 
 // ---------- hər səhifədə skan ----------
@@ -1044,6 +1097,14 @@ async function lastInfo0(bus, it, onDate, pos, data) {
   const short = !it.no_warn && days < lim && !(it.paired && days === 0);
   const how = last.type === 'kocurme' ? `${esc(last.from_bus)} avtobusundan köçürülüb` : (last.source === 'defter' ? 'dəftərdən' : 'anbardan');
   return { html: `<div class="msg ${short ? 'red' : 'grn'}">${short ? '⚠️ ' : ''}Bu mal bu avtobusa${last.position ? ' (' + esc(last.position) + ')' : ''} son dəfə <b>${fmtD(last.doc_date)}</b> qoyulub — <b>${days} gün əvvəl</b> (${last.qty} ${esc(it.unit)}, ${how}${last.mechanic ? ', ' + esc(last.mechanic) : ''}).${short ? ` Normal müddət ${lim} gündür — səbəbi yaz.` : ''}</div>`, warn: short };
+}
+
+// eyni markalı avtobuslara son 1 ildə ən çox avtobusa verilən mallar (yaddaşdakı son qoyulma məlumatından)
+function topItemsFor(brand, n) {
+  const plates = new Set(S.buses.filter(b => b.brand === brand).map(b => b.plate)); if (!plates.size) return [];
+  const from = ymd(new Date(Date.now() - 365 * 864e5)), cnt = new Map();
+  for (const [k, rows] of S.liMap) { const i = k.lastIndexOf('|'), plate = k.slice(0, i); if (!plates.has(plate)) continue; if (!rows.some(r => (r.doc_date || '') >= from)) continue; const id = k.slice(i + 1); cnt.set(id, (cnt.get(id) || 0) + 1); }
+  return [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => S.items.find(x => String(x.id) === id)).filter(it => it && !it.archived).slice(0, n);
 }
 
 // ---------- views ----------
@@ -1214,7 +1275,15 @@ async function docView(type) {
   $('#addL').onclick = () => { const L = addLine(); L.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   const first = addLine();
   if (MX) {
-    picker(busEl, 'bus', () => recheck(first, true));
+    const drawTop = bus => {
+      const box = $('#dbus'); if (!box) return;
+      if (!bus || !bus.brand) { box.innerHTML = ''; return; }
+      const top = topItemsFor(bus.brand, 10);
+      if (!top.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="topi noprint"><div class="muted">⭐ <b>${esc(bus.brand)}</b> markasına tez-tez verilənlər — bas, sətrə düşsün:</div><div class="chips">${top.map(it => `<button type="button" data-tc="${esc(it.code)}">${esc(it.name)}<small>${esc(it.code)}</small></button>`).join('')}</div></div>`;
+      box.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const el = S.docScan(); const r = el.pickCode(b.dataset.tc); if (!r.ok) { toast(r.msg); return; } tone('ok'); el.closest('.dl')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    };
+    picker(busEl, 'bus', b => { drawTop(b); recheck(first, true); });
     $('#d').onchange = () => recheck(first, true);
     $('#allPh').onclick = () => $('#allPhF').click();
     $('#allPhF').onchange = async e => {
@@ -2243,7 +2312,11 @@ VIEWS.idxal = async () => {
   const { count } = await sb.from('movements').select('id', { count: 'exact', head: true }).eq('source', 'defter');
   $('#main').innerHTML = `<div class="card"><h2>Ehtiyat nüsxə</h2><p>Bazanın bütün məlumatını (mallar, avtobuslar, bütün hərəkətlər, təmir, jurnal) bir fayl kimi yükləyir. Admin girəndə nüsxə 7 gündən köhnədirsə avtomatik yüklənir. Həftədə bir dəfə yüklə və <b>D:\\Cloude ai\\Anbar\\Ehtiyat</b> qovluğunda saxla.</p>
   <p class="muted" id="lastbk"></p><button class="btn" id="bk">Ehtiyat nüsxəni yüklə</button> <button class="btn sec" id="bkx">Hərəkətləri Excel-ə yüklə</button><div id="bkres"></div></div>
-  <div class="card"><h2>Dəftərdən idxal</h2>
+  <div class="card"><h2>📒 Dəftərdən yeni sətirlər (Excel)</h2>
+  <p><b>Anbar dəftəri.xlsx</b> faylını seç. Proqram faylı oxuyur, bazada artıq olan sətirləri tanıyır və yalnız <b>yenilərini</b> göstərir. Təsdiq edəndən sonra əlavə olunur. Eyni faylı təkrar yükləmək təhlükəsizdir, təkrar yazılmır.</p>
+  <div class="row"><div><input type="file" id="dfx" accept=".xlsx,.xlsm,.xls"></div><div><label>Bu tarixdən (ixtiyari)</label><input type="date" id="dfrom"></div></div>
+  <button class="btn" id="dgo" type="button">Faylı yoxla</button><div id="dres"></div></div>
+  <div class="card"><h2>Dəftərdən idxal (ilk dəfə)</h2>
   <p>Fayl: <b>D:\\Cloude ai\\Anbar\\_proqram\\idxal.json</b> — avtobuslar, mallar (kodlarla) və dəftərin bütün məxaric tarixçəsi.</p>
   <p class="muted">Bazada indi dəftərdən gələn ${count ?? 0} sətir var.</p>
   ${count ? '<div class="msg yel">Dəftər artıq idxal olunub. Təkrar idxal olunmur.</div>' : '<input type="file" id="fj" accept=".json"><button class="btn" id="go">İdxal et</button>'}<div id="log"></div></div>`;
@@ -2254,6 +2327,7 @@ VIEWS.idxal = async () => {
     catch (e) { $('#bkres').innerHTML = `<div class="msg red">Xəta: ${esc(e.message)}</div>`; }
   };
   $('#bkx').onclick = () => backupCSV();
+  $('#dgo').onclick = () => defterCheck($('#dfx').files[0], $('#dfrom').value, $('#dres'));
   if (count) return;
   const log = t => $('#log').innerHTML += `<div class="msg info">${t}</div>`;
   $('#go').onclick = async () => {
@@ -2273,6 +2347,78 @@ VIEWS.idxal = async () => {
     } catch (e) { log('Xəta: ' + esc(e.message)); }
   };
 };
+
+// ---------- dəftər Excel idxalı (yalnız yeni sətirlər) ----------
+const loadXLSXg = () => loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => window.XLSX);
+const azN = v => String(v ?? '').toLocaleUpperCase('az').replace(/Ə/g, 'E').replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ç/g, 'C').replace(/Ğ/g, 'G').replace(/Ö/g, 'O').replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
+const plateN = v => azN(v).replace(/[^A-Z0-9]/g, '');
+function dfDate(v) {
+  if (v instanceof Date && !isNaN(v)) return ymd(new Date(v.getTime() + 12 * 36e5));
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; }
+  const m = String(v ?? '').trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/); if (!m) return null;
+  const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+async function defterCheck(f, from, out) {
+  if (!f) { out.innerHTML = '<div class="msg red">Əvvəl faylı seç.</div>'; return; }
+  out.innerHTML = '<div class="msg info">Fayl oxunur…</div>';
+  try {
+    await loadXLSXg();
+    const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
+    // sütunları başlıqdan tap
+    const test = { date: h => /TARIX/.test(h) && !/SON|DEYISME|VERILME|QAIME/.test(h), name: h => /^(MAL|MALIN ADI|AD|ADI|HISSE|HISSENIN ADI|EHTIYAT)/.test(h), qty: h => /^(SAY|MIQDAR|SAYI)/.test(h), bus: h => /AVTOBUS|DQN|NOMRE|PLAKA/.test(h), code: h => /^KOD/.test(h), pos: h => /^YER/.test(h), note: h => /^QEYD/.test(h) };
+    let sh = null, hr = -1, col = {};
+    for (const nm of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, defval: '', raw: true });
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const c = {}; rows[r].forEach((v, j) => { const h = azN(v); if (!h) return; for (const [k, t] of Object.entries(test)) if (c[k] == null && t(h)) c[k] = j; });
+        if (c.date != null && c.qty != null && c.bus != null && (c.name != null || c.code != null)) { sh = rows; hr = r; col = c; break; }
+      }
+      if (sh) break;
+    }
+    if (!sh) { out.innerHTML = '<div class="msg red">Faylda Tarix / Mal adı / Say / Avtobus sütunları olan vərəq tapılmadı.</div>'; return; }
+    const byCode = new Map(S.items.map(i => [azN(i.code), i]));
+    const byName = new Map(); for (const i of S.items) { const k = azN(i.name); if (!byName.has(k) || (byName.get(k).archived && !i.archived)) byName.set(k, i); }
+    const byPlate = new Map(S.buses.map(b => [plateN(b.plate), b]));
+    const recs = [], bad = [];
+    for (let r = hr + 1; r < sh.length; r++) {
+      const row = sh[r], d = dfDate(row[col.date]); const nm = col.name != null ? String(row[col.name] ?? '').trim() : '';
+      if (!d && !nm) continue; if (!d) continue; if (from && d < from) continue;
+      const q = num(row[col.qty]); const pl = String(row[col.bus] ?? '').trim();
+      let it = col.code != null && row[col.code] ? byCode.get(azN(row[col.code])) : null; if (!it && nm) it = byName.get(azN(nm));
+      if (it?.stock_item_id && it.archived) it = itemById(it.stock_item_id) || it;
+      const bus = pl ? byPlate.get(plateN(pl)) : null;
+      const pos = col.pos != null ? azN(row[col.pos]).replace('SAG', 'SAĞ') : '';
+      const note = col.note != null ? String(row[col.note] ?? '').trim() : '';
+      const why = !it ? 'mal tapılmadı' : it.archived ? 'mal arxivdədir' : !(q > 0) ? 'say yoxdur' : pl && !bus ? 'avtobus tapılmadı' : pos && !POS.includes(pos) ? 'yer tanınmadı' : '';
+      const rec = { line: r + 1, doc_date: d, nm, q, pl, pos: POS.includes(pos) ? pos : null, note, it, bus };
+      (why ? bad : recs).push(why ? { ...rec, why } : rec);
+    }
+    if (!recs.length && !bad.length) { out.innerHTML = '<div class="msg yel">Faylda bu tarixdən sətir tapılmadı.</div>'; return; }
+    // bazada artıq olanlar (eyni tarix + mal + avtobus + say + yer, təkrarlar sayla)
+    const minD = [...recs, ...bad].reduce((a, x) => x.doc_date < a ? x.doc_date : a, '9999');
+    out.innerHTML = '<div class="msg info">Bazadakı sətirlərlə tutuşdurulur…</div>';
+    const ex = await fetchAll(() => sb.from('movements').select('doc_date,item_id,bus_plate,qty,position').eq('source', 'defter').eq('type', 'mexaric').gte('doc_date', minD));
+    const key = (d, i, b, q, p) => `${d}|${i}|${b || ''}|${rnd(+q)}|${p || ''}`;
+    const have = new Map(); for (const m of ex) { const k = key(m.doc_date, m.item_id, m.bus_plate, m.qty, m.position); have.set(k, (have.get(k) || 0) + 1); }
+    const fresh = [];
+    for (const x of recs) { const k = key(x.doc_date, x.it.id, x.bus?.plate, x.q, x.pos); const n = have.get(k) || 0; if (n > 0) have.set(k, n - 1); else fresh.push(x); }
+    const tr = x => `<tr><td>${x.line}</td><td>${fmtD(x.doc_date)}</td><td>${esc(x.it ? x.it.code + ' — ' + x.it.name : x.nm)}</td><td class="n">${esc(String(x.q || ''))}</td><td>${esc(x.bus?.plate || x.pl)}</td><td>${esc(x.pos || '')}</td>${x.why ? `<td><span class="tag red">${esc(x.why)}</span></td>` : ''}</tr>`;
+    out.innerHTML = `<div class="msg ${fresh.length ? 'grn' : 'yel'}">Vərəq oxundu (başlıq ${hr + 1}-ci sətirdə). <b>${fresh.length}</b> yeni sətir, <b>${recs.length - fresh.length}</b> sətir bazada artıq var${bad.length ? `, <b>${bad.length}</b> sətir problemlidir (əlavə olunmayacaq)` : ''}.</div>
+    ${fresh.length ? `<div style="max-height:320px;overflow:auto"><table><tr><th>Sətir</th><th>Tarix</th><th>Mal</th><th class="n">Say</th><th>Avtobus</th><th>Yer</th></tr>${fresh.slice(0, 300).map(tr).join('')}</table></div>${fresh.length > 300 ? `<div class="muted">…və daha ${fresh.length - 300} sətir</div>` : ''}<button class="btn" id="dins" type="button">${fresh.length} yeni sətri bazaya əlavə et</button>` : ''}
+    ${bad.length ? `<h3>Problemli sətirlər — dəftərdə düzəlt və faylı yenidən yüklə</h3><div style="max-height:260px;overflow:auto"><table><tr><th>Sətir</th><th>Tarix</th><th>Mal (dəftərdə)</th><th class="n">Say</th><th>Avtobus</th><th>Yer</th><th>Səbəb</th></tr>${bad.slice(0, 200).map(tr).join('')}</table></div>` : ''}
+    <div id="dlog"></div>`;
+    if (!fresh.length) return;
+    $('#dins').onclick = async () => {
+      if (!confirm(`${fresh.length} sətir bazaya əlavə olunsun?`)) return;
+      $('#dins').disabled = true; const lg = $('#dlog');
+      try {
+        const rows = fresh.map(x => ({ doc_date: x.doc_date, type: 'mexaric', item_id: x.it.id, qty: x.q, bus_plate: x.bus?.plate || null, position: x.pos, note: x.note || null, source: 'defter' }));
+        for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from('movements').insert(rows.slice(i, i + 500)); if (error) throw error; lg.innerHTML = `<div class="msg info">${Math.min(i + 500, rows.length)} / ${rows.length}</div>`; }
+        lg.innerHTML = `<div class="msg grn">✅ ${rows.length} sətir əlavə olundu.</div>`; saved('Dəftər'); refreshSnapshot();
+      } catch (e) { lg.innerHTML = `<div class="msg red">Xəta: ${esc(e.message)}. Faylı yenidən yoxla — əlavə olunanlar təkrar yazılmayacaq.</div>`; $('#dins').disabled = false; }
+    };
+  } catch (e) { out.innerHTML = `<div class="msg red">Xəta: ${esc(e.message || e)}</div>`; }
+}
 
 // ---------- auth ----------
 function loginView(msg = '') {
