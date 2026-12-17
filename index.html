@@ -837,8 +837,8 @@ const okMsg = (out, text) => out.queued
   : `<div class="msg grn">✅ ${esc(text)}</div>`;
 
 // ---------- alt menyu (mobil) ----------
-const BN_LBL = { esas: 'Əsas', mexaric: 'Məxaric', medaxil: 'Mədaxil', qaliq: 'Qalıq', sayim: 'Sayım' };
-const BN_PAGES = () => ['esas', 'mexaric', isAdmin() ? 'qaliq' : isBas() ? 'medaxil' : 'sayim'];
+const BN_LBL = { esas: 'Əsas', mexaric: 'Məxaric', medaxil: 'Mədaxil', qaliq: 'Qalıq', sayim: 'Sayım', avtokart: 'Avtobus' };
+const BN_PAGES = () => ['esas', 'mexaric', isAdmin() ? 'qaliq' : isBas() ? 'medaxil' : 'avtokart'];
 function bnavHTML() {
   const [a, b, c] = BN_PAGES(), pb = p => `<button data-p="${p}" type="button">${ico(p)}<span>${BN_LBL[p]}</span></button>`;
   return `<div id="bnav" role="navigation" aria-label="Əsas menyu">${pb(a)}<button id="bnScan" type="button">${ico('skan')}<span>Skan</span></button>${pb(b)}${pb(c)}<button id="bnMore" type="button">${ico('daha')}<span>Daha</span>${canBas() ? '<i class="bdg hide" data-bdg="sekilsiz"></i>' : ''}</button></div>`;
@@ -979,7 +979,7 @@ async function itemSheet(it) {
 const TCLS = { mexaric: 't-mexaric', medaxil: 't-medaxil', qaytarma: 't-qaytarma', kocurme: 't-kocurme', temirden: 't-temirden', sayim: '' };
 const PAGES = [
   ['esas', 'Əsas səhifə', 'all', 'Əməliyyatlar'], ['mexaric', 'Məxaric', 'all'], ['medaxil', 'Mədaxil', 'bas'], ['qaytarma', 'Geri qaytarma', 'bas'], ['kocurme', 'Köçürmə', 'bas'],
-  ['temir', 'Təmir', 'bas'], ['sayim', 'Sayım', 'all'], ['qaliq', 'Qalıq', 'all', 'Baxış'], ['avtokart', 'Avtobus kartı', 'all'], ['sifaris', 'Sifariş siyahısı', 'bas'], ['hereketler', 'Hərəkətlər', 'all'], ['sekilsiz', 'Şəkilsiz mallar', 'bas'], ['hesabat', 'Avtobus xərci', 'bas', 'İdarəetmə'],
+  ['temir', 'Təmir', 'bas'], ['sayim', 'Sayım', 'bas'], ['qaliq', 'Qalıq', 'all', 'Baxış'], ['avtokart', 'Avtobus kartı', 'all'], ['sifaris', 'Sifariş siyahısı', 'bas'], ['hereketler', 'Hərəkətlər', 'all'], ['sekilsiz', 'Şəkilsiz mallar', 'bas'], ['hesabat', 'Avtobus xərci', 'bas', 'İdarəetmə'],
   ['xeber', 'Xəbərdarlıqlar', 'admin'], ['mallar', 'Mallar', 'bas'], ['avtobuslar', 'Avtobuslar', 'admin'],
   ['qaime', 'Qaimə adları', 'admin'], ['jurnal', 'Jurnal', 'admin'], ['istifadeci', 'İstifadəçilər', 'admin'], ['idxal', 'Ehtiyat / İdxal', 'admin']
 ];
@@ -1242,7 +1242,7 @@ async function docView(type) {
   // --- bu gün yazılanlar
   const listToday = async () => {
     if (!MX) return;
-    const r = await sb.from('movements').select('id,doc_id,doc_date,bus_plate,item_id,qty,mechanic,warn_reason,position').eq('type', 'mexaric').eq('source', 'app').eq('doc_date', today()).order('id', { ascending: false });
+    const r = await sb.from('movements').select('id,doc_id,doc_date,bus_plate,item_id,qty,mechanic,warn_reason,position').eq('type', 'mexaric').eq('source', 'app').eq('doc_date', today()).match(myRole() === 'anbardar' ? { created_by: S.user.id } : {}).order('id', { ascending: false });
     const ids = [...new Set((r.data || []).map(m => m.doc_id).filter(Boolean))]; let dn = {};
     if (ids.length) { const dr = await sb.from('documents').select('id,doc_no').in('id', ids); (dr.data || []).forEach(x => { dn[x.id] = x.doc_no; }); }
     const data = [...pendRows().filter(m => m.type === 'mexaric' && m.doc_date === today()).map(m => ({ ...m, _p: 1 })), ...(r.data || [])];
@@ -1899,7 +1899,7 @@ function simpleHome() {
   const mx = b('mexaric', 'mexaric', 'var(--red)', 'var(--redbg)', 'Skan et → Məxaric', true), sy = b('sayim', 'sayim', 'var(--pur)', 'var(--purbg)', 'Sayım'), ak = b('avtokart', 'avtokart', 'var(--acc)', 'var(--accbg)', 'Avtobus kartı');
   const html = canBas()
     ? mx + b('medaxil', 'medaxil', 'var(--grn)', 'var(--grnbg)', 'Mədaxil') + b('qaytarma', 'qaytarma', 'var(--acc)', 'var(--accbg)', 'Qaytarma') + b('kocurme', 'kocurme', 'var(--pur)', 'var(--purbg)', 'Köçürmə') + sy + b('sifaris', 'sifaris', 'var(--yel)', 'var(--yelbg)', 'Sifariş') + b('sekilsiz', 'sekilsiz', '', '', 'Şəkilsiz mallar') + ak
-    : mx + sy + b('hereketler', 'hereketler', 'var(--teal)', 'var(--tealbg)', 'Bu günkü yazılarım') + ak;
+    : mx + b('hereketler', 'hereketler', 'var(--teal)', 'var(--tealbg)', 'Mənim yazılarım') + ak;
   $('#main').innerHTML = `<div class="bigs">${html}</div>`;
   paintBadges(); if (canBas()) refreshNoPh(true);
   document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { if (el.dataset.scan) S.autoScan = true; if (el.dataset.go === 'hereketler') S.hTp = ''; go(el.dataset.go); });
@@ -1993,7 +1993,7 @@ async function checkActive() {
 
 VIEWS.hereketler = async () => {
   const dAgo = daysAgo;
-  $('#main').innerHTML = `<div class="card noprint"><h2>Hərəkətlər — anbardan nə, haraya çıxıb</h2>
+  $('#main').innerHTML = `<div class="card noprint"><h2>${myRole() === 'anbardar' ? 'Mənim yazılarım' : 'Hərəkətlər — anbardan nə, haraya çıxıb'}</h2>
   <div class="flex"><button class="btn sec sm" data-r="0">Bu gün</button><button class="btn sec sm" data-r="1">Dünən</button><button class="btn sec sm" data-r="7">Son 7 gün</button><button class="btn sec sm" data-r="30">Son 30 gün</button></div>
   <div class="row"><div><label>Başlanğıc</label><input type="date" id="a" value="${today()}"></div><div><label>Son</label><input type="date" id="b" value="${today()}"></div>
   <div><label>Növ</label><select id="tp"><option value="mexaric,kocurme">Çıxışlar (məxaric + köçürmə)</option><option value="mexaric">Yalnız məxaric</option><option value="kocurme">Yalnız köçürmə</option><option value="medaxil">Mədaxil</option><option value="qaytarma">Geri qaytarma</option><option value="temirden">Təmirdən qayıdış</option><option value="">Hamısı</option></select></div></div>
@@ -2014,6 +2014,7 @@ VIEWS.hereketler = async () => {
       if (tp) q = q.in('type', tp.split(','));
       if (bus) q = q.or(`bus_plate.eq."${bus.plate}",from_bus.eq."${bus.plate}"`);
       if (it) q = q.eq('item_id', it.id);
+      if (myRole() === 'anbardar') q = q.eq('created_by', S.user.id);
       return q;
     });
     mvFix(rows);
