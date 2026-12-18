@@ -397,6 +397,14 @@ details summary{cursor:pointer;padding:4px 0}
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const sb = createClient('https://fqmmyrzqmlvoqqarxxgv.supabase.co', 'sb_publishable_2FdKM3TifSiWW8TN9tyBZA_iMTOSRy2');
+// ---------- Müdiriyyət: yalnız baxış (bazada da qadağandır) ----------
+const RO_MSG = 'Müdiriyyət hesabı yalnız baxış üçündür — dəyişiklik edilə bilməz.';
+const roRes = () => { const res = { data: null, error: { message: RO_MSG, code: 'RO' }, count: null, status: 403 }; try { if (typeof toast === 'function') toast(RO_MSG); } catch (e) {}
+  const px = new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok, er) => Promise.resolve(res).then(ok, er) : () => px, apply: () => px }); return px; };
+const roOn = () => (typeof S !== 'undefined') && S.profile?.role === 'mudiriyyet';
+{ const _from = sb.from.bind(sb); sb.from = t => { const q = _from(t); if (!roOn()) return q; for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => roRes(); return q; };
+  const _rpc = sb.rpc.bind(sb), RO_RPC = ['save_doc', 'fix_doc', 'set_item_photo', 'set_line_photo']; sb.rpc = (f, a, o) => roOn() && RO_RPC.includes(f) ? roRes() : _rpc(f, a, o);
+  const _st = sb.storage.from.bind(sb.storage); sb.storage.from = b => { const x = _st(b); if (roOn()) for (const m of ['upload', 'update', 'remove', 'move']) x[m] = async () => ({ data: null, error: { message: RO_MSG } }); return x; }; }
 const BUCKET = 'kohne-hisseler', DEF_DAYS = 30;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -650,7 +658,8 @@ const unitPrice = (it, lp = {}) => { if (!it) return null; if (it.price != null)
   const p = it.stock_item_id ? itemById(it.stock_item_id) : null; if (!p) return null; const pp = p.price ?? lp[p.id]; return pp == null ? null : pp * (it.stock_factor ?? 1); };
 const lastPriceOf = async it => { if (!canPrice()) return null; const ids = [it.id, it.stock_item_id].filter(Boolean); const { data } = await sb.from('last_price').select('*').in('item_id', ids); return unitPrice(it, Object.fromEntries((data || []).map(r => [r.item_id, r.price]))); };
 const myRole = () => S.profile?.role || 'anbardar';
-const isAdmin = () => myRole() === 'admin';
+const isMud = () => myRole() === 'mudiriyyet'; // müdiriyyət: admin kimi görür, heç nə dəyişə bilmir
+const isAdmin = () => myRole() === 'admin' || isMud();
 const canPrice = () => isAdmin() || myRole() === 'bas_anbardar'; // qiymət/xərc oxuyanlar (admin + baş anbardar); anbardar heç nə görmür
 // Qiymətlər bazada ayrıca admin-only cədvəllərdədir (item_prices, movement_prices, repair_costs); admin üçün oxunub yaddaşdakı sətirlərə birləşdirilir
 const pv1 = x => Array.isArray(x) ? x[0]?.price : x?.price, cv1 = x => Array.isArray(x) ? x[0]?.cost : x?.cost;
@@ -669,8 +678,9 @@ async function setItemPrice(id, v) {
 }
 const isBas = () => myRole() === 'bas_anbardar';
 const canBas = () => isAdmin() || isBas();
-const ROLE_LBL = { admin: 'Admin', bas_anbardar: 'Baş anbardar', anbardar: 'Anbardar' };
-const canSee = lv => lv === 'all' || (lv === 'bas' && canBas()) || (lv === 'admin' && isAdmin());
+const ROLE_LBL = { admin: 'Admin', bas_anbardar: 'Baş anbardar', anbardar: 'Anbardar', mudiriyyet: 'Müdiriyyət' };
+const RO_HIDE = ['mexaric', 'medaxil', 'qaytarma', 'kocurme', 'idxal', 'istifadeci', 'qaime'];
+const canSee = (lv, pg) => (pg && isMud() && RO_HIDE.includes(pg)) ? false : lv === 'all' || (lv === 'bas' && canBas()) || (lv === 'admin' && isAdmin());
 
 // ---------- QR skan ----------
 const SCAN_ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>';
@@ -899,7 +909,7 @@ const okMsg = (out, text) => out.queued
 
 // ---------- alt menyu (mobil) ----------
 const BN_LBL = { esas: 'Əsas', mexaric: 'Məxaric', medaxil: 'Mədaxil', qaliq: 'Qalıq', sayim: 'Sayım', avtokart: 'Avtobus' };
-const BN_PAGES = () => ['esas', 'mexaric', isAdmin() ? 'qaliq' : isBas() ? 'medaxil' : 'avtokart'];
+const BN_PAGES = () => isMud() ? ['esas', 'qaliq', 'avtokart'] : ['esas', 'mexaric', isAdmin() ? 'qaliq' : isBas() ? 'medaxil' : 'avtokart'];
 function bnavHTML() {
   const [a, b, c] = BN_PAGES(), pb = p => `<button data-p="${p}" type="button">${ico(p)}<span>${BN_LBL[p]}</span></button>`;
   return `<div id="bnav" role="navigation" aria-label="Əsas menyu">${pb(a)}<button id="bnScan" type="button">${ico('skan')}<span>Skan</span></button>${pb(b)}${pb(c)}<button id="bnMore" type="button">${ico('daha')}<span>Daha</span>${canBas() ? '<i class="bdg hide" data-bdg="sekilsiz"></i>' : ''}</button></div>`;
@@ -930,7 +940,7 @@ window.addEventListener('popstate', () => { if ($('#moreOv')) { S.moreHist = fal
 // Daha: sürüşməyən iri plitkalar şəbəkəsi. 100dvh və safe-area nəzərə alınır; ✕, kənara toxunuş və geri düyməsi bağlayır.
 function moreSheet() {
   if ($('#moreOv')) return closeMore();
-  const on = BN_PAGES(), pages = PAGES.filter(p => canSee(p[2]) && !on.includes(p[0]));
+  const on = BN_PAGES(), pages = PAGES.filter(p => canSee(p[2], p[0]) && !on.includes(p[0]));
   const nm = S.profile?.full_name || '', full = pages.length > 8, cols = pages.length > 12 ? 3 : pages.length > 6 ? 3 : 2;
   const ov = document.createElement('div'); ov.id = 'moreOv'; ov.className = 'noprint';
   ov.innerHTML = `<div class="more-panel${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-label="Daha çox"><div class="more-head"><div style="flex:1;min-width:0"><h2>Daha çox</h2><div class="upd2">${esc(nm)} · ${esc(ROLE_LBL[myRole()] || '')} <span id="updM"></span></div></div><button class="more-x" id="mrx" type="button" aria-label="Bağla">✕</button></div>
@@ -1052,7 +1062,7 @@ const DESC = {
 };
 function shell() {
   const nm = S.profile?.full_name || (S.user.email || '').replace(/@gac\.az$/i, '');
-  const pages = PAGES.filter(p => canSee(p[2]));
+  const pages = PAGES.filter(p => canSee(p[2], p[0]));
   $('#app').innerHTML = `<div class="top"><header><div class="brand"><div class="logo">GAC</div><div>GAC Anbar<small>General Auto Company</small></div></div><div class="upd" id="upd"></div>
   <div class="who"><div class="av">${esc((nm || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(nm)}</div><span class="role">${esc(ROLE_LBL[myRole()] || myRole())}</span><button id="sndT" data-snd type="button" title="Səs"></button><button id="logout" title="Çıxış">${ico('logout')}<span>Çıxış</span></button></div></header>
   <nav>${pages.map(p => `${p[3] ? `<div class="grp">${p[3]}</div>` : ''}<button data-p="${p[0]}">${ico(p[0])}${p[1]}${p[0] === 'sekilsiz' ? '<i class="bdg hide" data-bdg="sekilsiz"></i>' : ''}</button>`).join('')}</nav></div><div id="sbar" class="sbar hide"></div><main id="main"></main><datalist id="ustalar"></datalist>
@@ -1071,7 +1081,7 @@ function shell() {
   go(location.hash.slice(1) || 'esas');
 }
 function go(p) {
-  const pg = PAGES.find(x => x[0] === p && canSee(x[2])) || PAGES[0];
+  const pg = PAGES.find(x => x[0] === p && canSee(x[2], x[0])) || PAGES[0];
   checkActive(); closeSheet(); closeMore(true); S.docScan = null; refreshNoPh();
   if (S.pendingPage && S.pendingPage !== pg[0]) { S.pendingItem = null; S.pendingPage = null; }
   S.page = pg[0]; location.hash = pg[0]; document.body.className = document.body.className.replace(/\bs-\S+/g, '').trim() + ' s-' + pg[0];
