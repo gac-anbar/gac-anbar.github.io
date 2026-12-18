@@ -2271,7 +2271,7 @@ async function problemMap(force) {
   Object.entries(by).forEach(([pl, b]) => {
     const rp = Object.values(b.it).filter(c => c >= 2).length, why = [];
     if (b.w >= 2) why.push(`${b.w} dəfə qısa müddətdə təkrar verilmə xəbərdarlığı`);
-    if (rp >= 2) why.push(`${rp} mal 30 gündə 2+ dəfə verilib`);
+    if (rp >= 4) why.push(`${rp} mal 30 gündə 2+ dəfə verilib`);
     if (b.n >= lim) why.push(`${b.n} çıxış (orta ${med})`);
     if (why.length) out[pl] = why;
   });
@@ -2383,7 +2383,7 @@ async function repSatici() {
 async function repProblem() {
   $('#rep').innerHTML = '<div class="card muted">Hesablanır…</div>';
   const P = await problemMap(true), L = Object.entries(P);
-  $('#rep').innerHTML = `<div class="card"><h2>Problemli avtobuslar — son 30 gün (${L.length})</h2><p class="muted">Qayda: 2+ "qısa müddətdə təkrar" xəbərdarlığı, və ya 2+ mal 30 gündə ikinci dəfə verilib, və ya çıxış sayı ortanın 2,5 qatından çox (ən azı 12). Dəftər sətirləri də sayılır.</p>${L.length ? `<div class="tw"><table><tr><th>Avtobus</th><th>Marka</th><th>Səbəb</th></tr>${L.map(([p, w]) => `<tr><td><a href="#" data-card="${esc(p)}">${esc(p)}</a></td><td>${esc(S.buses.find(b => b.plate === p)?.brand || '')}</td><td>${esc(w.join('; '))}</td></tr>`).join('')}</table></div>` : '<div class="msg grn">Problemli avtobus yoxdur.</div>'}</div>`;
+  $('#rep').innerHTML = `<div class="card"><h2>Problemli avtobuslar — son 30 gün (${L.length})</h2><p class="muted">Qayda: 2+ "qısa müddətdə təkrar" xəbərdarlığı, və ya 4+ mal 30 gündə ikinci dəfə verilib, və ya çıxış sayı ortanın 2,5 qatından çox (ən azı 12). Dəftər sətirləri də sayılır.</p>${L.length ? `<div class="tw"><table><tr><th>Avtobus</th><th>Marka</th><th>Səbəb</th></tr>${L.map(([p, w]) => `<tr><td><a href="#" data-card="${esc(p)}">${esc(p)}</a></td><td>${esc(S.buses.find(b => b.plate === p)?.brand || '')}</td><td>${esc(w.join('; '))}</td></tr>`).join('')}</table></div>` : '<div class="msg grn">Problemli avtobus yoxdur.</div>'}</div>`;
 }
 async function repXerc() {
   const y = today().slice(0, 4);
