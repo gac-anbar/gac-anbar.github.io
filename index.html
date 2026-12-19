@@ -1875,8 +1875,9 @@ async function labelDialog(items0) {
 const QR_PIECE_UNITS = ['əd', 'ed', 'kom', 'dəst', 'dest', 'ədəd', 'komplekt'];
 // default say: ədəd/komplekt/dəst malda say qədər (yuxarı yuvarlaq), litr/kq/metr malda 1 etiket
 const qrDefCount = (it, q) => { q = +q || 0; if (q <= 0) return 0; const u = String(it?.unit || '').toLowerCase().trim(); return QR_PIECE_UNITS.includes(u) || !u ? Math.ceil(q - 1e-9) : 1; };
+const qrLeft = () => { const v = parseFloat(localStorage.getItem('qr6030left')); return isFinite(v) ? Math.max(0, Math.min(15, v)) : 5; };
 function drawLabel6030(doc, it, i, n) {
-  const W = 60, H = 30, qs = 24, qx = 2, qy = (H - qs) / 2;
+  const W = 60, H = 30, qx = qrLeft(), qs = Math.min(24, Math.max(18, 26.5 - qx)), qy = (H - qs) / 2;
   drawQR(doc, qrOf(it.code), qx, qy, qs);
   const tx = qx + qs + 2.5, mw = W - tx - 1.5;
   doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(lblAscii(it.code), tx, 8);
@@ -1905,11 +1906,13 @@ async function qrBatchDialog(entries0, title) {
   <p class="muted" style="margin:0 0 8px">Hər etiket ayrıca səhifədir (Xprinter, 60×30 mm). Say lazım olsa dəyişin.</p>
   <div class="tw" style="max-height:46vh;overflow:auto"><table><tr><th>Kod</th><th>Ad</th><th class="n">Say</th><th class="n">Etiket</th></tr>${rows.map((r, k) => `<tr><td>${esc(r.it.code)}</td><td>${esc(r.it.name)}</td><td class="n">${esc(qtyTxt(r.q, r.it))}</td><td class="n"><input data-qn="${k}" inputmode="numeric" value="${r.n}" style="width:64px;text-align:right"></td></tr>`).join('')}</table></div>
   <p style="margin:10px 0 6px"><b>Cəmi: <span id="qsum">${sum()}</span> etiket</b></p>
+  <div class="row" style="align-items:end"><div style="max-width:170px"><label>Sol boşluq (mm)</label><input id="qleft" inputmode="decimal" value="${qrLeft()}"></div><div class="muted" style="padding-bottom:10px">QR solda kəsilirsə artırın (yadda qalır)</div></div>
   <div class="msg info">Çapda: Paper <b>60x30</b>, Margins <b>None</b>, Scale <b>100%</b>.</div>
   <div class="flex"><button class="btn" id="qgo" type="button">🖨 Çap et</button><button class="btn sec" id="qdl" type="button">PDF yüklə</button><button class="btn sec" id="qx" type="button">Bağla</button></div><div id="qres"></div></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('[data-qn]').forEach(inp => inp.oninput = () => { rows[+inp.dataset.qn].n = Math.max(0, Math.min(999, parseInt(inp.value) || 0)); $('#qsum', ov).textContent = sum(); });
   $('#qx', ov).onclick = () => ov.remove();
+  $('#qleft', ov).onchange = () => { const v = parseFloat(String($('#qleft', ov).value).replace(',', '.')); try { localStorage.setItem('qr6030left', isFinite(v) ? String(Math.max(0, Math.min(15, v))) : '5'); } catch (e) { } $('#qleft', ov).value = qrLeft(); };
   const make = async () => { const ent = rows.filter(r => r.n > 0); if (!ent.length) throw new Error('Etiket sayı 0-dır'); return buildPdf6030(ent); };
   const fname = `QR ${title.replace(/[^\w\- .]+/g, ' ').replace(/\s+/g, ' ').trim()} ${today()}.pdf`;
   $('#qgo', ov).onclick = async () => {
