@@ -1384,9 +1384,10 @@ async function docView(type) {
           if (sup && qn && !findAlias(sup, qn)) { const { data: na, error: ae } = await sb.from('item_aliases').insert({ supplier: sup, alias: qn, item_id: it.id }).select().single(); if (!ae) { aliases.push(na || { supplier: sup, alias: qn, item_id: it.id }); extra += ' · qaimə adı öyrənildi'; } } }
       } else if (!MX && o.queued && out.some(x => $('.l-iph', x.L.el).files[0])) extra = ' Malın şəkli üçün internet lazımdır, sonra əlavə edin.';
       res.innerHTML = o.queued ? okMsg(o, `${DT[type]} sənədi (${dlines.length} sətir) saxlanıldı.${extra}`)
-        : `<div class="msg grn">✅ ${DT[type]} sənədi yazıldı: <b>${esc(no || '')}</b> · ${dlines.length} sətir${esc(extra)} <button class="btn sm sec" id="prn" type="button">Çap et (A4)</button>${MX ? '' : ' <a href="#" id="lbl">Etiket</a>'}</div>`;
+        : `<div class="msg grn">✅ ${DT[type]} sənədi yazıldı: <b>${esc(no || '')}</b> · ${dlines.length} sətir${esc(extra)} <button class="btn sm sec" id="prn" type="button">Çap et (A4)</button>${MX ? '' : ' <button class="btn sm" id="qrb" type="button">🏷 QR etiketlər (60×30)</button> <a href="#" id="lbl">A4 etiket</a>'}</div>`;
       saved();
       if ($('#prn') && rec.result?.id) $('#prn').onclick = () => printDoc(rec.result.id);
+      if ($('#qrb')) { const qe = out.map(x => ({ it: x.it, q: x.q })), qt = `Mədaxil ${no || ''}`.trim(); $('#qrb').onclick = () => qrBatchDialog(qe, qt); }
       if ($('#lbl')) $('#lbl').onclick = e => { e.preventDefault(); labelDialog([...new Map(out.map(x => [x.it.id, x.it])).values()]); };
       // forma təmizlənir (tarix, avtobus, usta qalır)
       lines.splice(0).forEach(L => L.el.remove()); addLine();
@@ -1707,7 +1708,7 @@ async function countSession(id) {
     $('#main').innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">Sayım №${id} — ${fmtD(ses.doc_date)}</h2><span class="tag ${open() ? '' : 't-medaxil'}">${open() ? 'açıq' : 'təsdiqlənib'}</span></div>
     ${ses.note ? `<p class="muted" style="margin:4px 0 0">${esc(ses.note)}</p>` : ''}
     <div style="margin-top:12px"><div id="prog"><b>Sayılıb ${done} / ${universe.length}</b> <span class="muted">(qalığı və ya son 90 gündə hərəkəti olan mallar${lines.length - done ? `; siyahıdan kənar ${lines.length - done} sətir` : ''})</span></div><div style="height:8px;background:#eef0f3;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--grn)"></div></div></div>
-    <div class="flex noprint" style="margin-top:12px"><button class="btn sec sm" id="bk">← Sayımlar</button>${open() ? '' : '<button class="btn sm" id="act">Fərq aktı</button>'}${open() && isAdmin() ? '<button class="btn sm" id="conf">Təsdiqlə</button>' : ''}${isAdmin() ? '<button class="btn sec sm" id="clbl">Sayılan mallara etiket</button>' : ''}<button class="btn sec sm" id="csv">CSV</button></div></div>
+    <div class="flex noprint" style="margin-top:12px"><button class="btn sec sm" id="bk">← Sayımlar</button>${open() ? '' : '<button class="btn sm" id="act">Fərq aktı</button>'}${open() && isAdmin() ? '<button class="btn sm" id="conf">Təsdiqlə</button>' : ''}${canBas() ? '<button class="btn sm" id="cqr">🏷 QR etiketlər (60×30)</button>' : ''}${isAdmin() ? '<button class="btn sec sm" id="clbl">A4 etiket</button>' : ''}<button class="btn sec sm" id="csv">CSV</button></div></div>
     ${open() ? `<div class="card"><h2>Mal say</h2>${pickHTML('item', 'Kod, ad və ya skan')}<div id="sinfo" class="muted" style="margin:6px 0"></div>
     <div class="row"><div><label id="ql">Real say</label><input id="q" inputmode="decimal"></div><div><label>Qeyd (ixtiyari)</label><input id="ln"></div></div><span id="qh" class="muted"></span>
     <button class="btn" id="ls">Yadda saxla (qaralama)</button><div id="lres"></div>
@@ -1726,6 +1727,7 @@ async function countSession(id) {
       await load(); draw(); });
     if (open()) bindForm(byItem);
     if ($('#conf')) $('#conf').onclick = confirmAll;
+    if ($('#cqr')) $('#cqr').onclick = () => qrBatchDialog(lines.filter(l => l.item_id && l.counted_qty > 0).map(l => ({ it: itemById(l.item_id), q: l.counted_qty })), `Sayim ${id}`);
     if ($('#clbl')) $('#clbl').onclick = () => labelDialog(lines.filter(l => l.item_id && l.counted_qty > 0).map(l => itemById(l.item_id)));
   };
   const csvRows = () => [['Kod', 'Ad', 'Vahid', 'Sistem', 'Sayılan', 'Fərq', 'Qeyd'], ...lines.map(l => { const it = itemById(l.item_id); return l.item_id ? [it?.code, it?.name, it?.unit, l.system_qty, l.counted_qty, rnd(l.counted_qty - (l.system_qty || 0)), l.note || ''] : ['', l.free_name, '', '', l.counted_qty, '', 'siyahıda yoxdur' + (l.note ? ': ' + l.note : '')]; })];
@@ -1867,6 +1869,66 @@ async function labelDialog(items0) {
     $('#lcs').onclick = async () => { const c = readCfg(); try { localStorage.setItem('lblcfg', JSON.stringify(c)); } catch (e) { } const { error } = await sb.from('app_settings').upsert({ key: 'label_cfg', value: JSON.stringify(c) }, { onConflict: 'key' }); $('#lres').innerHTML = error ? `<div class="msg red">${esc(error.message)}</div>` : '<div class="msg grn">✅ Saxlandı</div>'; };
     $('#lcal').onclick = async () => { try { const blob = await buildCalibPdf(readCfg()); await sharePdf(blob, 'Kalibrleme vereqi.pdf'); } catch (e) { $('#lres').innerHTML = `<div class="msg red">${esc(e.message)}</div>`; } };
   }
+}
+
+// ---------- toplu QR etiket 60×30 mm (Xprinter XP-D365B, 1 etiket = 1 səhifə) ----------
+const QR_PIECE_UNITS = ['əd', 'ed', 'kom', 'dəst', 'dest', 'ədəd', 'komplekt'];
+// default say: ədəd/komplekt/dəst malda say qədər (yuxarı yuvarlaq), litr/kq/metr malda 1 etiket
+const qrDefCount = (it, q) => { q = +q || 0; if (q <= 0) return 0; const u = String(it?.unit || '').toLowerCase().trim(); return QR_PIECE_UNITS.includes(u) || !u ? Math.ceil(q - 1e-9) : 1; };
+function drawLabel6030(doc, it, i, n) {
+  const W = 60, H = 30, qs = 24, qx = 2, qy = (H - qs) / 2;
+  drawQR(doc, qrOf(it.code), qx, qy, qs);
+  const tx = qx + qs + 2.5, mw = W - tx - 1.5;
+  doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(lblAscii(it.code), tx, 8);
+  doc.setFont('helvetica', 'normal'); let size = 8, lines; const nm = lblAscii(it.name);
+  for (;;) { doc.setFontSize(size); lines = doc.splitTextToSize(nm, mw); if (lines.length <= 3 || size <= 5.5) break; size -= 0.5; }
+  lines.slice(0, 3).forEach((l, k) => doc.text(l, tx, 13 + k * (size + 1.2) * MM));
+  if (n > 1) { doc.setFontSize(7); doc.text(`${i}/${n}`, W - 1.5, H - 2, { align: 'right' }); }
+}
+async function buildPdf6030(entries) {
+  await loadLabelLibs();
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [60, 30], orientation: 'landscape' }); doc.setProperties({ title: 'QR etiketlər 60x30' });
+  let first = true, total = 0;
+  for (const { it, n } of entries) for (let i = 1; i <= n; i++) { if (!first) doc.addPage([60, 30], 'landscape'); first = false; drawLabel6030(doc, it, i, n); total++; }
+  window.__lastLabel = { pages: total, labels: total, size: '60x30' };
+  return doc.output('blob');
+}
+// entries: [{ it, q }] — eyni mal birləşdirilir
+async function qrBatchDialog(entries0, title) {
+  if (!canBas()) { toast('İcazə yoxdur'); return; }
+  const m = new Map(); for (const e of entries0) { if (!e?.it) continue; const o = m.get(e.it.id) || { it: e.it, q: 0 }; o.q = rnd(o.q + (+e.q || 0)); m.set(e.it.id, o); }
+  const rows = [...m.values()].map(o => ({ ...o, n: qrDefCount(o.it, o.q) }));
+  if (!rows.length) { toast('Etiket üçün mal yoxdur'); return; }
+  const ov = document.createElement('div'); ov.className = 'lblov noprint';
+  const sum = () => rows.reduce((s, r) => s + (r.n || 0), 0);
+  ov.innerHTML = `<div class="card" style="max-width:560px;width:100%;margin:0"><h2>🏷 QR etiketlər 60×30 — ${esc(title)}</h2>
+  <p class="muted" style="margin:0 0 8px">Hər etiket ayrıca səhifədir (Xprinter, 60×30 mm). Say lazım olsa dəyişin.</p>
+  <div class="tw" style="max-height:46vh;overflow:auto"><table><tr><th>Kod</th><th>Ad</th><th class="n">Say</th><th class="n">Etiket</th></tr>${rows.map((r, k) => `<tr><td>${esc(r.it.code)}</td><td>${esc(r.it.name)}</td><td class="n">${esc(qtyTxt(r.q, r.it))}</td><td class="n"><input data-qn="${k}" inputmode="numeric" value="${r.n}" style="width:64px;text-align:right"></td></tr>`).join('')}</table></div>
+  <p style="margin:10px 0 6px"><b>Cəmi: <span id="qsum">${sum()}</span> etiket</b></p>
+  <div class="msg info">Çapda: Paper <b>60x30</b>, Margins <b>None</b>, Scale <b>100%</b>.</div>
+  <div class="flex"><button class="btn" id="qgo" type="button">🖨 Çap et</button><button class="btn sec" id="qdl" type="button">PDF yüklə</button><button class="btn sec" id="qx" type="button">Bağla</button></div><div id="qres"></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-qn]').forEach(inp => inp.oninput = () => { rows[+inp.dataset.qn].n = Math.max(0, Math.min(999, parseInt(inp.value) || 0)); $('#qsum', ov).textContent = sum(); });
+  $('#qx', ov).onclick = () => ov.remove();
+  const make = async () => { const ent = rows.filter(r => r.n > 0); if (!ent.length) throw new Error('Etiket sayı 0-dır'); return buildPdf6030(ent); };
+  const fname = `QR ${title.replace(/[^\w\- .]+/g, ' ').replace(/\s+/g, ' ').trim()} ${today()}.pdf`;
+  $('#qgo', ov).onclick = async () => {
+    const w = window.open('', '_blank'); $('#qgo', ov).disabled = true; $('#qres', ov).innerHTML = '<div class="msg info">Hazırlanır…</div>';
+    try { const blob = await make(); const url = URL.createObjectURL(blob);
+      if (w) { w.location.href = url; $('#qres', ov).innerHTML = `<div class="msg grn">✅ ${window.__lastLabel.labels} etiket yeni tabda açıldı — orada Ctrl+P.</div>`; }
+      else { const how = await sharePdf(blob, fname); $('#qres', ov).innerHTML = `<div class="msg grn">✅ ${window.__lastLabel.labels} etiket — ${how === 'share' ? 'paylaşıldı' : 'yükləndi'}.</div>`; } }
+    catch (e) { if (w) w.close(); $('#qres', ov).innerHTML = `<div class="msg red">${esc(e.message)}</div>`; }
+    $('#qgo', ov).disabled = false;
+  };
+  $('#qdl', ov).onclick = async () => { $('#qdl', ov).disabled = true;
+    try { const blob = await make(); const how = await sharePdf(blob, fname); $('#qres', ov).innerHTML = `<div class="msg grn">✅ PDF hazırdır (${window.__lastLabel.labels} etiket) — ${how === 'share' ? 'paylaşıldı' : how === 'cancel' ? 'ləğv edildi' : 'yükləndi'}.</div>`; }
+    catch (e) { $('#qres', ov).innerHTML = `<div class="msg red">${esc(e.message)}</div>`; }
+    $('#qdl', ov).disabled = false; };
+}
+async function qrForDoc(id) {
+  const { data: d } = await sb.from('documents').select('doc_no,type').eq('id', id).maybeSingle();
+  const ls = mvFix(await fetchAll(() => sb.from('movements').select(mvSel('id,item_id,qty,cancelled')).eq('doc_id', id).order('id'))).filter(l => !l.cancelled);
+  qrBatchDialog(ls.map(l => ({ it: itemById(l.item_id), q: l.qty })), `Mədaxil ${d?.doc_no || id}`);
 }
 
 // ---------- ehtiyat nüsxə (avtomatik) ----------
@@ -2236,12 +2298,13 @@ VIEWS.hereketler = async () => {
     docsMap = {}; { const ids = [...new Set(rows.map(r => r.doc_id).filter(Boolean))]; for (let k = 0; k < ids.length; k += 100) { const { data: dd } = await sb.from('documents').select('*').in('id', ids.slice(k, k + 100)); (dd || []).forEach(d => { docsMap[d.id] = d; }); } }
     const rowHTML = r => { const i = itemById(r.item_id); return `<tr><td>${r.source === 'app' ? whenCell(r.doc_date, r.created_at) : fmtD(r.doc_date)}</td><td><span class="tag ${TCLS[r.type]}">${T[r.type]}</span></td><td>${r.from_bus ? `<a href="#" data-card="${esc(r.from_bus)}">${esc(r.from_bus)}</a> → ` : ''}${r.bus_plate ? `<a href="#" data-card="${esc(r.bus_plate)}">${esc(r.bus_plate)}</a>` : ''}</td><td>${esc(i?.code)}</td><td>${esc(i?.name)}${posTxt(r.position)}${r.warn_reason ? `<br><span class="tag red">${esc(r.warn_reason)}</span>` : ''}</td><td class="n">${esc(qtyTxt(r.qty, i))}</td>${canPrice() ? `<td class="n">${r.price != null ? money(r.price) : ''}</td>` : ''}<td>${esc(r.mechanic || r.supplier || '')}${r.type === 'medaxil' && (r.invoice_no || r.invoice_date || r.invoice_name) ? `<br><span class="muted">${r.invoice_no ? 'Qaimə ' + esc(r.invoice_no) : ''}${r.invoice_date ? ' (' + fmtD(r.invoice_date) + ')' : ''}${r.invoice_name ? ' · «' + esc(r.invoice_name) + '»' : ''}</span>` : ''}</td><td>${r.type === 'medaxil' ? '' : r.old_part ? OLD[r.old_part] : ''}${r.old_photo ? ` <img class="th" data-ph="${esc(r.old_photo)}">` : ''}</td><td>${esc(r.note || '')}</td><td>${r.source === 'defter' ? '<span class="muted">dəftər</span>' : esc(who(r.created_by))}</td><td class="noprint">${isAdmin() ? `<button class="btn sm sec" data-edit="${r.id}">Düzəlt</button>` : (r.created_by === S.user.id && r.source === 'app' ? (reqOf[r.id] ? `<span class="tag">${reqOf[r.id] === 'open' ? 'sorğu açıqdır' : reqOf[r.id] === 'done' ? 'düzəldildi' : 'rədd edildi'}</span>` : `<button class="btn sm sec" data-cr="${r.id}">Düzəliş istə</button>`) : '')}</td></tr>`; };
     const ncol = canPrice() ? 12 : 11;
-    const docHead = (d, ls) => `<tr class="dochead"><td colspan="${ncol}">📄 ${DT[d.type]} <b>${esc(d.doc_no)}</b> · ${fmtD(d.doc_date)}${d.created_at ? ' · 🕒 ' + fmtT(d.created_at) : ''} · ${d.type === 'mexaric' ? esc(d.bus_plate || '') : esc(d.supplier || '')} · ${ls.length} sətir${d.cancelled ? ' <span class="tag red">ləğv</span>' : ''}<span class="noprint" style="float:right"><button class="btn sm sec" data-pd="${d.id}" type="button">Çap</button>${isAdmin() ? `<button class="btn sm" data-ed="${d.id}" type="button">Sənədi düzəlt</button>` : (d.created_by === S.user.id ? (ls.some(l => reqOf[l.id]) ? ' <span class="tag">sorğu göndərilib</span>' : `<button class="btn sm sec" data-cd="${ls[0].id}" data-dn="${esc(d.doc_no)}" type="button">Sənəd üzrə düzəliş istə</button>`) : '')}</span></td></tr>`;
+    const docHead = (d, ls) => `<tr class="dochead"><td colspan="${ncol}">📄 ${DT[d.type]} <b>${esc(d.doc_no)}</b> · ${fmtD(d.doc_date)}${d.created_at ? ' · 🕒 ' + fmtT(d.created_at) : ''} · ${d.type === 'mexaric' ? esc(d.bus_plate || '') : esc(d.supplier || '')} · ${ls.length} sətir${d.cancelled ? ' <span class="tag red">ləğv</span>' : ''}<span class="noprint" style="float:right"><button class="btn sm sec" data-pd="${d.id}" type="button">Çap</button>${d.type === 'medaxil' && canBas() ? `<button class="btn sm sec" data-qrd="${d.id}" type="button">🏷 QR</button>` : ''}${isAdmin() ? `<button class="btn sm" data-ed="${d.id}" type="button">Sənədi düzəlt</button>` : (d.created_by === S.user.id ? (ls.some(l => reqOf[l.id]) ? ' <span class="tag">sorğu göndərilib</span>' : `<button class="btn sm sec" data-cd="${ls[0].id}" data-dn="${esc(d.doc_no)}" type="button">Sənəd üzrə düzəliş istə</button>`) : '')}</span></td></tr>`;
     const body = (() => { const out = [], done = new Set(); for (const r of rows) { const d = r.doc_id && docsMap[r.doc_id]; if (!d) { out.push(rowHTML(r)); continue; } if (done.has(d.id)) continue; done.add(d.id); const ls = rows.filter(x => x.doc_id === d.id).sort((x, y) => x.id - y.id); out.push(docHead(d, ls)); ls.forEach(l => out.push(rowHTML(l))); } return out.join(''); })();
     $('#out').innerHTML = `<div class="card"><h2>${fmtD(a)}${a !== b ? ' – ' + fmtD(b) : ''}: ${rows.length} sətir, ${nBus} avtobus</h2>${rows.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Növ</th><th>Avtobus</th><th>Kod</th><th>Mal</th><th class="n">Say</th>${canPrice() ? '<th class="n">Qiymət ₼</th>' : ''}<th>Usta / təchizatçı</th><th>Köhnə hissə</th><th>Qeyd</th><th>Yazan</th><th></th></tr>${body}</table></div>` : '<p class="muted">Bu dövrdə yazı yoxdur.</p>'}</div>`;
     loadPhotos();
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editMovement(+b.dataset.edit, run));
     document.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => printDoc(+b.dataset.pd));
+    document.querySelectorAll('[data-qrd]').forEach(b => b.onclick = () => qrForDoc(+b.dataset.qrd));
     document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editDoc(+b.dataset.ed, run));
     document.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => askCorrection(+b.dataset.cd, run, `[${b.dataset.dn}] `));
     document.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => askCorrection(+b.dataset.cr, run));
