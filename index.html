@@ -190,6 +190,9 @@ td img.ith{vertical-align:middle;margin-right:8px}
 .sh-file{margin:12px 0 0;cursor:pointer;display:inline-flex}
 .sh-act{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .sh-act .btn{margin:0;justify-content:center}
+.sheet.sh-item{max-width:980px}
+a.itl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.hchips .btn{margin:0;min-height:36px!important}
 .mvrow{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink)}
 .more-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .more-grid button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
@@ -406,7 +409,7 @@ const roRes = () => { const res = { data: null, error: { message: RO_MSG, code: 
   const px = new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok, er) => Promise.resolve(res).then(ok, er) : () => px, apply: () => px }); return px; };
 const roOn = () => (typeof S !== 'undefined') && S.profile?.role === 'mudiriyyet';
 { const _from = sb.from.bind(sb); sb.from = t => { const q = _from(t); if (!roOn()) return q; for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => roRes(); return q; };
-  const _rpc = sb.rpc.bind(sb), RO_RPC = ['save_doc', 'fix_doc', 'set_item_photo', 'set_line_photo']; sb.rpc = (f, a, o) => roOn() && RO_RPC.includes(f) ? roRes() : _rpc(f, a, o);
+  const _rpc = sb.rpc.bind(sb), RO_RPC = ['save_doc', 'fix_doc', 'fix_doc_lines', 'fix_count', 'set_item_photo', 'set_line_photo']; sb.rpc = (f, a, o) => roOn() && RO_RPC.includes(f) ? roRes() : _rpc(f, a, o);
   const _st = sb.storage.from.bind(sb.storage); sb.storage.from = b => { const x = _st(b); if (roOn()) for (const m of ['upload', 'update', 'remove', 'move']) x[m] = async () => ({ data: null, error: { message: RO_MSG } }); return x; }; }
 const BUCKET = 'kohne-hisseler', DEF_DAYS = 30;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1029,7 +1032,7 @@ async function itemSheet(it) {
   <div class="sh-top"><div class="sh-ph" id="shph"></div><div class="sh-t"><h2 id="shname">${esc(it.name)}</h2><div class="muted">${esc(it.unit)}${it.archived ? ' · arxivdədir' : ''}</div><div id="shst" class="sh-st">Qalıq yüklənir…</div><div id="shpr"></div></div></div>
   ${canBas() ? `<label class="btn sec sm sh-file" id="shfl"><span id="shflt">${it.photo ? 'Şəkli dəyiş' : 'Şəkil əlavə et'}</span><input type="file" accept="image/*" id="shfile" hidden></label><div id="shpm"></div>` : ''}
   <div class="sh-act" id="sha"><button class="btn" data-a="mexaric" type="button">Məxaric</button>${canBas() ? '<button class="btn sec" data-a="medaxil" type="button">Mədaxil</button>' : ''}<button class="btn sec" data-a="sayim" type="button">Sayım</button>${canBas() ? '<button class="btn sec" data-a="etiket" type="button">Etiket</button>' : ''}</div>
-  <h3>Son 5 hərəkət</h3><div id="shmv" class="muted">Yüklənir…</div>`, 'sh-item');
+  <h3>Malın hərəkətləri</h3><div id="shmv" class="muted">Yüklənir…</div>`, 'sh-item');
   $('#shx', ov).onclick = closeSheet;
   const drawPh = () => {
     $('#shph', ov).innerHTML = it.photo ? `<img class="sh-img" alt="" data-tp="${esc(thumbPath(it.photo))}" title="Böyüt">` : '<div class="sh-noph">Şəkil yoxdur</div>';
@@ -1056,7 +1059,8 @@ async function itemSheet(it) {
     $('#shst', ov).innerHTML = `Anbarda: <b>${esc(qtyTxt(q, base))}</b>${par ? ` <span class="muted">(${esc(par.name)} üzrə)</span>` : ''}${st?.off ? ` <span class="tag">oflayn · ${hhmm(S.syncedAt)}</span>` : ''}`;
     if (canPrice()) { const p = await lastPriceOf(it); $('#shpr', ov).innerHTML = p != null ? `<div class="muted">Qiymət: <b>${money(p)} ₼</b></div>` : ''; }
   })();
-  // son 5 hərəkət
+  // tam tarixçə (admin, baş anbardar, müdiriyyət); anbardar üçün son hərəkətlər
+  if (canBas()) { itemHist(it, $('#shmv', ov), () => itemSheet(it)); return ov; }
   (async () => {
     let rows = [], off = false;
     const r = await sb.rpc('item_moves', { p_item: it.id, p_limit: 5 });
@@ -1068,6 +1072,65 @@ async function itemSheet(it) {
     const host = $('#shmv', ov); if (!host) return;
     host.innerHTML = (off ? '<div class="muted">Oflayn: köhnə hərəkətlər görünmür.</div>' : '') + (all.length ? all.map(m => `<div class="mvrow"><span class="tag ${TCLS[m.type] || ''}">${MVT[m.type] || m.type}</span> <b>${esc(qtyCell(m.qty, it))}</b> · ${fmtD(m.doc_date)}${m.from_bus ? ' · ' + esc(m.from_bus) + ' → ' : m.bus_plate ? ' · ' : ''}${esc(m.bus_plate || '')}${m.position ? posTxt(m.position) : ''}${m.mechanic ? ' · ' + esc(m.mechanic) : ''}${m._p ? ' <span class="tag">göndərilməyib</span>' : ''}</div>`).join('') : (off ? '' : 'Hərəkət yoxdur.'));
   })();
+}
+
+// ---------- v25: malın tam tarixçəsi (sayım, mədaxil, məxaric... tarixləri ilə) ----------
+// qalıq bazadakı "stock" qaydası ilə hesablanır: dəftər məxarici yalnız ilk sayım günündən sonra silinir
+const HSGN = { medaxil: 1, qaytarma: 1, temirden: 1, sayim: 1, mexaric: -1 };
+function stockWalk(rows) {
+  const d0 = rows.filter(m => m.type === 'sayim').reduce((a, m) => !a || m.doc_date < a ? m.doc_date : a, null);
+  const cl = m => m.type === 'mexaric' ? 1 : 0, ts = m => m.source === 'defter' ? 0 : Date.parse(m.created_at) || 0;
+  const o = rows.slice().sort((a, b) => a.doc_date.localeCompare(b.doc_date) || cl(a) - cl(b) || ts(a) - ts(b) || a.id - b.id);
+  let q = 0;
+  for (const m of o) { m._in = m.source !== 'defter' ? m.type in HSGN : m.type === 'mexaric' && !!d0 && m.doc_date >= d0; if (m._in) q = rnd(q + HSGN[m.type] * m.qty * (m._f ?? 1)); m._bal = m._in ? q : null; }
+  return { rows: o.reverse(), qty: q };
+}
+async function itemRows(it) {
+  const kids = S.items.filter(i => i.stock_item_id === it.id), ids = [it.id, ...kids.map(k => k.id)], rows = [];
+  for (let k = 0; k < ids.length; k += 100) rows.push(...await fetchAll(() => sb.from('movements').select(mvSel('id,doc_date,type,item_id,qty,bus_plate,from_bus,mechanic,supplier,invoice_no,note,warn_reason,source,position,doc_id,created_at')).in('item_id', ids.slice(k, k + 100)).eq('cancelled', false).order('id')));
+  mvFix(rows); rows.forEach(m => { const c = kids.find(x => x.id === m.item_id); if (c) { m._f = c.stock_factor ?? 1; m._kid = c; } });
+  return rows;
+}
+const cntNo = m => m.type === 'sayim' ? +(/^Sayım №(\d+):/.exec(m.note || '')?.[1] || 0) : 0;
+async function itemHist(it, host, again) {
+  let rows, cl = [];
+  try {
+    rows = await itemRows(it);
+    const r = await sb.from('count_lines').select('id,session_id,system_qty,counted_qty,note,count_sessions(doc_date,status)').eq('item_id', it.id); cl = (r.data || []).filter(l => l.count_sessions?.status === 'tasdiqlenib');
+  } catch (e) { host.innerHTML = `<div class="msg yel">${isNetErr(e) ? 'Hərəkətlər üçün internet lazımdır.' : esc(e.message || e)}</div>`; return; }
+  if (!host.isConnected) return;
+  // fərqsiz çıxan sayımın bazada hərəkəti olmur — ayrıca göstərilir
+  for (const l of cl) { const m = rows.find(x => x.item_id === it.id && cntNo(x) === l.session_id); if (m) m._cl = l; else rows.push({ id: 0, doc_date: l.count_sessions.doc_date, type: 'sayim', item_id: it.id, qty: 0, source: 'app', note: `Sayım №${l.session_id}: fərq yoxdur`, _cl: l, _ses: l.session_id }); }
+  const sub = !!it.stock_item_id, W = stockWalk(rows), n = t => rows.filter(m => t(m));
+  const G = [['all', 'Hamısı', () => true], ['sayim', 'Sayım', m => m.type === 'sayim'], ['medaxil', 'Mədaxil', m => m.type === 'medaxil'], ['mexaric', 'Məxaric', m => m.type === 'mexaric'], ['diger', 'Digər', m => !['sayim', 'medaxil', 'mexaric'].includes(m.type)]];
+  const last = t => W.rows.find(m => m.type === t), edt = isAdmin() && !isMud(); let g = 'all', lim = 50;
+  const saw = m => m._cl ? `sayılıb: <b>${esc(qtyTxt(m._cl.counted_qty, it))}</b>` : '';
+  const draw = () => {
+    const L = W.rows.filter(G.find(x => x[0] === g)[2]);
+    host.className = '';
+    host.innerHTML = `<div class="muted">${last('sayim') ? `Son sayım <b>${fmtD(last('sayim').doc_date)}</b>` : 'Sayılmayıb'} · ${last('medaxil') ? `son mədaxil <b>${fmtD(last('medaxil').doc_date)}</b>` : 'mədaxil yoxdur'} · ${last('mexaric') ? `son məxaric <b>${fmtD(last('mexaric').doc_date)}</b>` : 'məxaric yoxdur'}</div>
+    <div class="hchips">${G.filter(x => x[0] === 'all' || n(x[2]).length).map(x => `<button type="button" class="btn sm ${g === x[0] ? '' : 'sec'}" data-hg="${x[0]}">${x[1]} (${n(x[2]).length})</button>`).join('')}</div>
+    ${L.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Növ</th><th class="n">Say</th>${sub ? '' : '<th class="n">Qalıq</th>'}<th>Avtobus / satıcı</th><th>Usta</th><th>Qeyd</th>${edt ? '<th></th>' : ''}</tr>${L.slice(0, lim).map((m, i) => { const sg = m.type === 'mexaric' ? '−' : m.type === 'kocurme' || !+m.qty ? '' : m.qty < 0 ? '−' : '+', k = m._kid || it;
+      return `<tr><td>${m.source === 'app' && m.id ? whenCell(m.doc_date, m.created_at) : fmtD(m.doc_date)}</td><td><span class="tag ${TCLS[m.type] || ''}">${MVT[m.type] || m.type}</span>${m.source === 'defter' ? '<br><span class="muted">dəftər</span>' : ''}</td><td class="n"><b>${sg}${esc(qtyCell(Math.abs(m.qty), k))}</b></td>${sub ? '' : `<td class="n">${m._bal ?? '<span class="muted">—</span>'}</td>`}<td>${m.from_bus ? esc(m.from_bus) + ' → ' : ''}${esc(m.bus_plate || m.supplier || '')}${posTxt(m.position)}${m.type === 'medaxil' && m.invoice_no ? `<br><span class="muted">Qaimə ${esc(m.invoice_no)}</span>` : ''}</td><td>${esc(m.mechanic || '')}</td><td class="w">${m._kid ? `<span class="muted">${esc(m._kid.name)}</span> ` : ''}${m.type === 'sayim' ? [saw(m), esc(m.note || '')].filter(Boolean).join('<br>') : esc(m.note || '')}</td>${edt ? `<td>${m.source === 'app' ? `<button type="button" class="btn sm sec" data-he="${W.rows.indexOf(m)}">Düzəlt</button>` : ''}</td>` : ''}</tr>`; }).join('')}</table></div>${L.length > lim ? `<button type="button" class="btn sec sm" id="hall">Hamısını göstər (${L.length})</button>` : ''}` : '<p class="muted">Hərəkət yoxdur.</p>'}`;
+    host.querySelectorAll('[data-hg]').forEach(b => b.onclick = () => { g = b.dataset.hg; lim = 50; draw(); });
+    if ($('#hall', host)) $('#hall', host).onclick = () => { lim = 1e9; draw(); };
+    host.querySelectorAll('[data-he]').forEach(b => b.onclick = () => {
+      const m = W.rows[+b.dataset.he], sn = m._ses || cntNo(m);
+      if (m.type === 'sayim' && sn) { closeSheet(); S.openCount = { id: sn, ed: true, item: it.id }; return go('sayim'); }
+      if (m.doc_id && DT[m.type]) return openDocEdit(m.doc_id, m.type);
+      closeSheet(); editMovement(m.id, again);
+    });
+  };
+  draw();
+}
+// istənilən cədvəldə malın adına basanda tarixçəsi açılır
+const itA = (it, t) => it ? `<a class="itl" data-item="${it.id}">${t ?? esc(it.name)}</a>` : '';
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-item]'); if (!a) return; e.preventDefault(); e.stopPropagation(); const it = itemById(+a.dataset.item); if (it) itemSheet(it); }, true);
+// mədaxil sənədi yeni mədaxil kimi tam səhifədə açılır
+function openDocEdit(id, type = 'medaxil') {
+  if (!isAdmin() || isMud()) return; closeSheet();
+  S.editDoc = { id, back: S.page }; if (S.page === 'satici') S.supBack = SUP_OPEN;
+  go(type);
 }
 
 const TCLS = { mexaric: 't-mexaric', medaxil: 't-medaxil', qaytarma: 't-qaytarma', kocurme: 't-kocurme', temirden: 't-temirden', sayim: '' };
@@ -1108,7 +1171,8 @@ function go(p) {
   const pg = PAGES.find(x => x[0] === p && canSee(x[2], x[0])) || PAGES[0];
   checkActive(); closeSheet(); closeMore(true); S.docScan = null; refreshNoPh();
   if (S.pendingPage && S.pendingPage !== pg[0]) { S.pendingItem = null; S.pendingPage = null; }
-  if (pg[0] === 'satici') SUP_OPEN = null;
+  if (pg[0] === 'satici') { SUP_OPEN = S.supBack ?? null; S.supBack = null; }
+  if (!['medaxil', 'mexaric'].includes(pg[0])) S.editDoc = null; if (pg[0] !== 'sayim') S.openCount = null;
   S.page = pg[0]; location.hash = pg[0]; document.body.className = document.body.className.replace(/\bs-\S+/g, '').trim() + ' s-' + pg[0];
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === pg[0])); markBnav(pg[0]);
   const nb = document.querySelector(`nav button[data-p="${pg[0]}"]`); if (nb && innerWidth < 960) nb.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -1250,8 +1314,10 @@ async function histQty(itemId, type) {
   histCache.set(k, { v, exp: Date.now() + 60e3 }); return v;
 }
 // Bir sənəd formu (məxaric və ya mədaxil): başlıq + çoxlu sətir
-async function docView(type) {
-  const MX = type === 'mexaric';
+async function docView(type, ed) {
+  const MX = type === 'mexaric'; if (ed) S.pendingItem = null;
+  const edBar = ed ? `<div class="msg yel" id="edbar"><b>Düzəliş: ${DT[type].toLocaleLowerCase('az')} sənədi ${esc(ed.d.doc_no)}</b>${ed.d.cancelled ? ' (ləğv olunub)' : ''} · ${ed.lines.length} sətir. Malı, sayı${MX ? ', yeri' : ', qiyməti'} dəyiş, sətri sil və ya «+ Sətir əlavə et» ilə yeni mal yaz, sonra «Dəyişikliyi saxla» bas.</div>` : '';
+  const edBtns = ed ? ' <button class="btn sec" id="edback" type="button">← Saxlamadan qayıt</button> <button class="btn sec" id="edprn" type="button">Çap</button> <button class="btn red" id="edcancel" type="button">Bütün sənədi ləğv et</button>' : '';
   const posSel = `<div><label>Yer</label><select class="l-pos"><option value="">— yer yoxdur —</option>${POS.map(p => `<option>${p}</option>`).join('')}</select></div>`;
   const lineBody = MX
     ? `<label>Mal (kod və ya ad)</label>${pickHTML('', 'Məs. Peqo, EH-0012')}
@@ -1267,16 +1333,16 @@ async function docView(type) {
   <div class="l-whyBox hide"><label>Səbəb (xəbərdarlıq var, mütləq yaz)</label><textarea class="l-why"></textarea></div>
   <label>Malın şəkli (ixtiyari, mal siyahısında görünəcək)</label><div class="flex"><span class="l-curph"></span><input type="file" class="l-iph" accept="image/*" style="flex:1;min-width:200px"></div>`;
   $('#main').innerHTML = MX
-    ? `<div class="card"><h2>Məxaric — anbardan mal çıxışı</h2>
+    ? `${edBar}<div class="card"><h2>Məxaric — anbardan mal çıxışı</h2>
   <div class="row"><div><label>Tarix</label><input type="date" id="d" value="${today()}"></div>
   <div><label>Avtobus (bütün sənəd üçün)</label>${pickHTML('bus', 'Nömrə yaz, məs. 99-JS-232')}</div></div>
   <div class="row"><div><label>Usta (kim götürdü)</label><input id="mech" placeholder="Ad Soyad" list="ustalar"></div><div><label>Qeyd (ixtiyari)</label><input id="note"></div></div>
   <div id="dbus"></div><div id="dlines" class="dlines"></div>
   <div class="dl-actions"><button class="btn sec" id="addL" type="button">+ Sətir əlavə et</button><button class="btn sec" id="allPh" type="button">📷 Hamısına bir şəkil</button><input type="file" id="allPhF" accept="image/*" capture="environment" hidden></div>
   <div class="muted" style="margin-top:6px">Şəkil məcburi deyil. Şəkilsiz verilənlər baş anbardara və admina «Şəkilsiz verilən mallar» siyahısında görünür.</div>
-  <button class="btn" id="save" type="button">Yadda saxla</button><div id="res"></div></div>
-  <div class="card"><h2>Bu gün yazılanlar</h2><div id="todayList" class="muted">…</div></div>`
-    : `<div class="card"><h2>Mədaxil — anbara mal girişi</h2>
+  <button class="btn" id="save" type="button">${ed ? 'Dəyişikliyi saxla' : 'Yadda saxla'}</button>${edBtns}<div id="res"></div></div>
+  ${ed ? '' : '<div class="card"><h2>Bu gün yazılanlar</h2><div id="todayList" class="muted">…</div></div>'}`
+    : `${edBar}<div class="card"><h2>Mədaxil — anbara mal girişi</h2>
   <div class="row"><div><label>Tarix</label><input type="date" id="d" value="${today()}"></div><div><label>Satıcı</label><input id="sup" list="sups" autocomplete="off"><datalist id="sups"></datalist></div></div>
   <div class="row"><div><label>Qaimə №</label><input id="inv"></div><div><label>Qaimə tarixi</label><input type="date" id="invd"></div></div>
   <label>Qaimənin şəkli (ixtiyari)</label><input type="file" id="ph" accept="image/*" capture="environment">
@@ -1284,7 +1350,7 @@ async function docView(type) {
   <div id="newBox" class="hide card" style="margin-top:8px"><div class="row"><div><label>Yeni malın adı</label><input id="nn"></div><div><label>Vahid</label><select id="nu"><option>əd</option><option>l</option><option>kom</option><option>dəst</option><option>m</option><option>kq</option></select></div></div><button class="btn sm" id="nadd" type="button">Əlavə et</button> <span id="nres"></span></div>
   <div id="dlines" class="dlines"></div>
   <div class="dl-actions"><button class="btn sec" id="addL" type="button">+ Sətir əlavə et</button></div>
-  <button class="btn" id="save" type="button">Yadda saxla</button><div id="res"></div></div>`;
+  <button class="btn" id="save" type="button">${ed ? 'Dəyişikliyi saxla' : 'Yadda saxla'}</button>${edBtns}<div id="res"></div></div>${ed ? '' : '<div class="card"><h2>Son mədaxil sənədləri</h2><div id="lastDocs" class="muted">…</div></div>'}`;
   const busEl = MX ? $('#bus') : null, dlines = $('#dlines');
   const lines = []; let tm = null;
   const IDS = MX ? { '.pick': 'item', '.l-q': 'q', '.l-pos': 'pos', '.l-old': 'old', '.l-ph': 'ph', '.l-info': 'info', '.l-why': 'why', '.l-whyBox': 'whyBox', '.qh': 'qh', '.l-thumb': 'thumb' }
@@ -1315,10 +1381,10 @@ async function docView(type) {
     else parts.push(`<div class="msg info">Anbarda qalıq: <b>${have} ${esc(it.unit)}</b>${pcsOf(it) ? ` (${rnd(have * pcsOf(it))} əd)` : ''}${offT}</div>`);
     if (MX) {
       let need = 0;
-      for (const M of lines) { const i2 = M.item.get(); if (!i2 || tidOf(i2) !== tid) continue; const q2 = M.kit.kom(); if (q2 > 0) need += q2 * (i2.stock_item_id ? (i2.stock_factor ?? 1) : 1); }
-      if (st && need > have + 1e-9) { warns.push('stock'); notes.push(`Anbarda qalıq çatmırdı: qalıq ${rnd(have)}, lazım ${rnd(need)} ${base.unit}`); parts.push(`<div class="msg red">⚠️ Anbarda qalıq çatmır: qalıq ${rnd(have)} ${esc(base.unit)}, bu sənəddə lazım ${rnd(need)}. Səbəbi yaz.</div>`); }
+      for (const M of lines) { const i2 = M.item.get(); if (!i2 || tidOf(i2) !== tid) continue; let q2 = M.kit.kom(); if (M.mid && M.it0 === i2.id) q2 -= M.q0; if (q2 > 0) need += q2 * (i2.stock_item_id ? (i2.stock_factor ?? 1) : 1); }
+      if (st && !L.mid && need > have + 1e-9) { warns.push('stock'); notes.push(`Anbarda qalıq çatmırdı: qalıq ${rnd(have)}, lazım ${rnd(need)} ${base.unit}`); parts.push(`<div class="msg red">⚠️ Anbarda qalıq çatmır: qalıq ${rnd(have)} ${esc(base.unit)}, bu sənəddə lazım ${rnd(need)}. Səbəbi yaz.</div>`); }
       if (bus && !bus.active) { warns.push('inactive'); notes.push('Avtobus işləməyən kimi qeyd olunub'); parts.push(`<div class="msg red">⚠️ <b>${esc(bus.plate)}</b> işləməyən avtobus kimi qeyd olunub. Mal yazmaq üçün səbəb lazımdır.</div>`); }
-      if (bus) { const li = await lastInfo(bus, it, dv, $('.l-pos', L.el).value); if (stale()) return; parts.push(li.html); if (li.warn) { warns.push('short'); notes.push(li.note); } }
+      if (bus && !L.mid) { const li = await lastInfo(bus, it, dv, $('.l-pos', L.el).value); if (stale()) return; parts.push(li.html); if (li.warn) { warns.push('short'); notes.push(li.note); } }
     }
     const i0 = lines.indexOf(L), pv = $('.l-pos', L.el)?.value || '';
     if (lines.some((M, j) => j < i0 && M.item.get() && M.item.get().id === it.id && (($('.l-pos', M.el)?.value || '') === pv))) { warns.push('dup'); notes.push('Eyni mal bir sənəddə iki dəfə yazılıb'); parts.push(`<div class="msg red">⚠️ Bu mal${pv ? ' (' + esc(pv) + ')' : ''} sənəddə artıq var. Səbəbi yaz.</div>`); }
@@ -1331,6 +1397,7 @@ async function docView(type) {
       const pn = num($('.l-p', L.el).value);
       if (pn > 0) { const lp = await lastPriceOf(it); if (stale()) return; if (lp > 0 && Math.abs(pn / lp - 1) > 0.5) { warns.push('price'); notes.push('Qiymət əvvəlkindən çox fərqlidir'); parts.push(`<div class="msg red">⚠️ Qiymət əvvəlkindən (${money(lp)} ₼) çox fərqlidir. Səbəbi yaz.</div>`); } }
     }
+    if (L.mid) { warns.length = 0; notes.length = 0; }  // köhnə sətirdə səbəb tələb olunmur
     L.warns = warns; L.notes = notes; info.innerHTML = parts.join(''); whyBox.classList.toggle('hide', !warns.length);
   };
   const recheck = (L, all) => { clearTimeout(tm); tm = setTimeout(() => { const t = all ? null : tidOf(L.item.get()); lines.forEach(M => { if (all || M === L || (t && tidOf(M.item.get()) === t)) checkLine(M); }); }, 150); };
@@ -1353,7 +1420,7 @@ async function docView(type) {
       L.look = look; $('.l-qn', el).addEventListener('input', look);
       if ($('.l-p', el)) $('.l-p', el).addEventListener('input', () => recheck(L));
     }
-    $('.dl-x', el).onclick = () => { const i = lines.indexOf(L); lines.splice(i, 1); el.remove(); if (!lines.length) addLine(); relabel(); lines.forEach(M => recheck(M)); };
+    $('.dl-x', el).onclick = () => { if (L.mid) { if (!confirm('Bu sətir sənəddən silinsin? (Dəyişikliyi saxla basanda ləğv olunacaq)')) return; ed.del.push(L.mid); } const i = lines.indexOf(L); lines.splice(i, 1); el.remove(); if (!lines.length) addLine(); relabel(); lines.forEach(M => recheck(M)); };
     relabel(); return L;
   };
   S.docScan = () => { let L = lines.find(l => !l.item.get()); if (!L) { L = addLine(); } return L.item; };
@@ -1391,11 +1458,30 @@ async function docView(type) {
       S.items.push(data); const L = lines.find(l => !l.item.get()) || addLine(); L.item.set(data); L.kit.upd(); $('.dl-t', L.el).textContent = data.name; $('#newBox').classList.add('hide'); $('#nn').value = ''; newItemToast(data); recheck(L);
     };
   }
-  usePending(first.item, type);
+  if (ed) {
+    ed.del = []; $('#d').value = ed.d.doc_date;
+    if (MX) { busEl.set(S.buses.find(b => b.plate === ed.d.bus_plate)); $('#mech').value = ed.d.mechanic || ''; $('#note').value = ed.d.note || ''; }
+    else { $('#sup').value = ed.d.supplier || ''; $('#inv').value = ed.d.invoice_no || ''; $('#invd').value = ed.d.invoice_date || ''; }
+    ed.lines.forEach((m, i) => { const L = i ? addLine() : first, it = itemById(m.item_id); L.mid = m.id; L.item.set(it); if (it && !L.item.get()) { const g0 = L.item.get; L.item.get = () => L.item.dataset.val === String(it.id) ? it : g0(); } L.it0 = m.item_id; L.q0 = +m.qty; if (MX) $('.l-pos', L.el).value = m.position || ''; L.kit.upd(); $('.dl-t', L.el).textContent = it?.name || '';
+      $('.l-q', L.el).value = MX && pcsOf(it) ? rnd(m.qty * pcsOf(it)) : m.qty;
+      if (MX) { const o = $('.l-old', L.el); o.value = m.old_part || ''; o.disabled = true; o.title = 'Köhnə hissə seçimi düzəlişdə dəyişmir'; if (m.old_photo) $('.cam-row', L.el).insertAdjacentHTML('beforeend', `<img class="th" data-ph="${esc(m.old_photo)}">`); $('.l-q', L.el).dispatchEvent(new Event('input')); }
+      if ($('.l-p', L.el)) $('.l-p', L.el).value = m.price ?? ''; if ($('.l-qn', L.el)) $('.l-qn', L.el).value = m.invoice_name || ''; checkLine(L); });
+    if (MX) loadPhotos();
+    const back = () => go(ed.back || type);
+    ed.goBack = back; $('#edback').onclick = back; $('#edprn').onclick = () => printDoc(ed.d.id);
+    $('#edcancel').onclick = async () => { if (!confirm('Bütün sənəd ləğv olunsun?')) return; const { error } = await sb.rpc('fix_doc', { p_id: ed.d.id, p: { cancel_doc: true } }); if (error) { $('#res').innerHTML = `<div class="msg red">${esc(error.message)}</div>`; return; } toast('Sənəd ləğv olundu'); refreshSnapshot(); back(); };
+  } else if (!MX) (async () => {
+    const h = $('#lastDocs'), r = await sb.from('documents').select('id,doc_no,doc_date,supplier,invoice_no,movements(id,cancelled)').eq('type', 'medaxil').eq('cancelled', false).order('id', { ascending: false }).limit(15);
+    if (!h.isConnected) return; if (r.error) { h.textContent = isNetErr(r.error) ? 'Oflayn: siyahı görünmür.' : r.error.message; return; }
+    const adm = isAdmin() && !isMud(); h.className = '';
+    h.innerHTML = r.data.length ? `<div class="tw"><table><tr><th>Sənəd</th><th>Tarix</th><th>Satıcı</th><th>Qaimə №</th><th class="n">Sətir</th><th></th></tr>${r.data.map(x => `<tr><td>${esc(x.doc_no)}</td><td>${fmtD(x.doc_date)}</td><td>${esc(x.supplier || '')}</td><td>${esc(x.invoice_no || '')}</td><td class="n">${(x.movements || []).filter(m => !m.cancelled).length}</td><td>${adm ? `<button class="btn sm" data-ode="${x.id}" type="button">Düzəliş et</button>` : ''} <button class="btn sm sec" data-odp="${x.id}" type="button">Çap</button></td></tr>`).join('')}</table></div>` : 'Hələ yoxdur.';
+    h.querySelectorAll('[data-ode]').forEach(b => b.onclick = () => openDocEdit(+b.dataset.ode)); h.querySelectorAll('[data-odp]').forEach(b => b.onclick = () => printDoc(+b.dataset.odp));
+  })();
+  if (!ed) usePending(first.item, type);
   if (S.autoScan) { S.autoScan = false; setTimeout(() => $('#item .skan')?.click(), 50); }
   // --- bu gün yazılanlar
   const listToday = async () => {
-    if (!MX) return;
+    if (!MX || ed) return;
     const r = await sb.from('movements').select('id,doc_id,doc_date,bus_plate,item_id,qty,mechanic,warn_reason,position,created_at').eq('type', 'mexaric').eq('source', 'app').eq('doc_date', today()).match(myRole() === 'anbardar' ? { created_by: S.user.id } : {}).order('id', { ascending: false });
     const ids = [...new Set((r.data || []).map(m => m.doc_id).filter(Boolean))]; let dn = {};
     if (ids.length) { const dr = await sb.from('documents').select('id,doc_no').in('id', ids); (dr.data || []).forEach(x => { dn[x.id] = x.doc_no; }); }
@@ -1416,11 +1502,33 @@ async function docView(type) {
       const L = lines[i], it = L.item.get(), q = L.kit.kom(), n = i + 1, why = $('.l-why', L.el).value.trim(), old = MX ? $('.l-old', L.el).value : null;
       if (!it) return bad(`Sətir ${n}: malı siyahıdan seç.`, L);
       if (!(q > 0)) return bad(`Sətir ${n}: sayı düz yaz.`, L);
-      if (MX && !old) return bad(`Sətir ${n}: köhnə hissə barədə seçim et.`, L);
+      if (MX && !old && !L.mid) return bad(`Sətir ${n}: köhnə hissə barədə seçim et.`, L);
       if (L.warns.length && !why) return bad(`Sətir ${n}: xəbərdarlıq var — səbəbi yaz.`, L);
       out.push({ L, it, q, why, old });
     }
     $('#save').disabled = true; res.innerHTML = '<div class="msg info">Yazılır…</div>';
+    if (ed) {
+      try {
+        const sup = MX ? null : nz($('#sup').value) || null, ph = MX ? null : await prepPhoto($('#ph').files[0]); if (ph) await uploadBlob(ph);
+        const pr = L => $('.l-p', L.el) ? num($('.l-p', L.el).value) : null, qn = L => nz($('.l-qn', L.el)?.value) || null;
+        const p = { doc_date: $('#d').value, supplier: sup, invoice_no: MX ? null : nz($('#inv').value) || null, invoice_date: MX ? null : $('#invd').value || null, photo: ph ? ph.path : null,
+          lines: [...out.filter(x => x.L.mid).map(({ L, it, q }) => ({ id: L.mid, item_id: it.id, qty: q, price: pr(L), invoice_name: qn(L) })), ...ed.del.map(id => ({ id, cancel: true }))],
+          add: out.filter(x => !x.L.mid).map(({ L, it, q, why }) => ({ client_id: L.cid, item_id: it.id, qty: q, price: pr(L), invoice_name: qn(L), warn_reason: L.warns.length ? warnTxt(why, L.notes) : null })) };
+        if (MX) {
+          const seen = new Set(); for (const { L } of out) if (L.photo && !seen.has(L.photo.path)) { seen.add(L.photo.path); await uploadBlob(L.photo); }
+          for (const k of ['supplier', 'invoice_no', 'invoice_date', 'photo']) delete p[k];
+          p.bus_plate = bus.plate; p.mechanic = mech; const note = $('#note').value.trim() || null, nch = note !== (ed.d.note || null); if (nch) p.note = note;
+          p.lines = [...out.filter(x => x.L.mid).map(({ L, it, q }) => ({ id: L.mid, item_id: it.id, qty: q, position: $('.l-pos', L.el).value || null, ...(mech !== (ed.d.mechanic || '') ? { mechanic: mech } : {}), ...(nch ? { note } : {}), ...(L.photo ? { old_photo: L.photo.path } : {}) })), ...ed.del.map(id => ({ id, cancel: true }))];
+          p.add = out.filter(x => !x.L.mid).map(({ L, it, q, why, old }) => ({ client_id: L.cid, item_id: it.id, qty: q, position: $('.l-pos', L.el).value || null, old_part: old, old_photo: L.photo?.path || null, repair_cid: old === 'temir' ? L.rcid : null, note, warn_reason: L.warns.length ? warnTxt(why, L.notes) : null }));
+        }
+        const { data: rd, error } = await sb.rpc('fix_doc_lines', { p_id: ed.d.id, p }); if (error) throw error;
+        let er = '';
+        for (const { L, it } of out) { const ip = $('.l-iph', L.el)?.files[0], n = qn(L); if (ip) { try { await setItemPhoto(it, ip); } catch (e2) { er += ' Mal şəkli yazılmadı: ' + (e2.message || e2); } }
+          if (sup && n && !findAlias(sup, n)) { const { data: na, error: ae } = await sb.from('item_aliases').insert({ supplier: sup, alias: n, item_id: it.id }).select().single(); if (!ae && na) aliases.push(na); } }
+        saved(); refreshSnapshot(); refreshNoPh(true); toast(`${ed.d.doc_no}: dəyişiklik yazıldı${rd?.added ? `, ${rd.added} yeni sətir` : ''}${ed.del.length ? `, ${ed.del.length} sətir silindi` : ''}.${er}`); ed.goBack();
+      } catch (e) { res.innerHTML = `<div class="msg red">Dəyişiklik yazılmadı: ${esc(isNetErr(e) ? 'internet lazımdır.' : e.message || e)}</div>`; $('#save').disabled = false; }
+      return;
+    }
     try {
       const photos = [], seen = new Set(); let docPhoto = null;
       if (!MX) { const f = $('#ph').files[0]; docPhoto = await prepPhoto(f); if (docPhoto) photos.push(docPhoto); }
@@ -1456,8 +1564,14 @@ async function docView(type) {
     $('#save').disabled = false;
   };
 }
-VIEWS.mexaric = () => docView('mexaric');
-VIEWS.medaxil = () => docView('medaxil');
+const docPage = async type => {
+  const e = S.editDoc; S.editDoc = null; if (!e || !isAdmin() || isMud()) return docView(type);
+  const { data: d, error } = await sb.from('documents').select('*').eq('id', e.id).single(); if (error) throw error;
+  const lines = mvFix(await fetchAll(() => sb.from('movements').select(mvSel('id,item_id,qty,note,invoice_name,position,old_part,old_photo')).eq('doc_id', e.id).eq('cancelled', false).order('id')));
+  return docView(type, { d, lines, back: e.back });
+};
+VIEWS.mexaric = () => docPage('mexaric');
+VIEWS.medaxil = () => docPage('medaxil');
 
 // ---------- sənədin çapı: həmişə BİR A4 vərəq ----------
 function fitDoc(ov) {
@@ -1496,7 +1610,7 @@ async function editDoc(id, done) {
   if (!isAdmin()) return;
   const { data: d, error } = await sb.from('documents').select('*').eq('id', id).single(); if (error || !d) { alert(error?.message || 'Tapılmadı'); return; }
   const lines = mvFix(await fetchAll(() => sb.from('movements').select(mvSel('id,item_id,qty,position,mechanic,note,cancelled,old_part')).eq('doc_id', id).order('id')));
-  const MX = d.type === 'mexaric';
+  const MX = d.type === 'mexaric'; return openDocEdit(id, d.type);
   const ov = document.createElement('div'); ov.className = 'lblov noprint'; ov.id = 'docedit';
   ov.innerHTML = `<div class="card" style="max-width:760px;width:100%;margin:0"><h2>${DT[d.type]} sənədi ${esc(d.doc_no)}${d.cancelled ? ' (ləğv olunub)' : ''}</h2>
   <div class="row"><div><label>Tarix</label><input type="date" id="edd" value="${esc(d.doc_date)}"></div>${MX ? `<div><label>Avtobus</label><input id="edb" value="${esc(d.bus_plate || '')}"></div><div><label>Usta</label><input id="edm" value="${esc(d.mechanic || '')}"></div>` : `<div><label>Satıcı</label><input id="eds" value="${esc(d.supplier || '')}"></div><div><label>Qaimə №</label><input id="edi" value="${esc(d.invoice_no || '')}"></div><div><label>Qaimə tarixi</label><input type="date" id="edid" value="${esc(d.invoice_date || '')}"></div>`}</div>
@@ -1685,7 +1799,7 @@ VIEWS.qaliq = async () => {
   const draw = () => {
     const f = $('#f').value.toLocaleUpperCase('az'), nz = $('#nz').checked, lw = $('#lw').checked;
     const rows = st.filter(r => !r.stock_item_id && !itemById(r.id)?.archived && (!f || hasQ(r.code + ' ' + r.name, f)) && (!nz || r.qty != 0) && (!lw || (r.min_qty != null && r.qty < r.min_qty)));
-    $('#t').innerHTML = `<tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th>Vahid</th>${canPrice() ? '<th class="n">Qiymət ₼</th>' : ''}<th class="n">Min.</th>${sayim ? '<th class="n">Real say</th>' : ''}</tr>` + rows.slice(0, lim).map(r => `<tr class="${r.min_qty != null && r.qty < r.min_qty ? 'low' : ''}"><td>${thumbHTML(itemById(r.id))}${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${r.qty}</td><td>${esc(r.unit)}</td>${canPrice() ? `<td class="n">${r.price != null ? money(r.price) : ''}</td>` : ''}<td class="n">${r.min_qty ?? ''}</td>${sayim ? `<td class="n"><input data-s="${r.id}" style="width:80px" inputmode="decimal"></td>` : ''}</tr>`).join('') ;
+    $('#t').innerHTML = `<tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th>Vahid</th>${canPrice() ? '<th class="n">Qiymət ₼</th>' : ''}<th class="n">Min.</th>${sayim ? '<th class="n">Real say</th>' : ''}</tr>` + rows.slice(0, lim).map(r => `<tr class="${r.min_qty != null && r.qty < r.min_qty ? 'low' : ''}"><td>${thumbHTML(itemById(r.id))}${esc(r.code)}</td><td>${itA(r, esc(r.name))}</td><td class="n"${r.qty < 0 ? ' style="color:var(--red);font-weight:700"' : ''}>${r.qty}</td><td>${esc(r.unit)}</td>${canPrice() ? `<td class="n">${r.price != null ? money(r.price) : ''}</td>` : ''}<td class="n">${r.min_qty ?? ''}</td>${sayim ? `<td class="n"><input data-s="${r.id}" style="width:80px" inputmode="decimal"></td>` : ''}</tr>`).join('') ;
     lazyThumbs($('#t'));
     $('#more').innerHTML = `<span class="muted">${Math.min(lim, rows.length)} / ${rows.length} göstərilir</span>${rows.length > lim ? '<button class="btn sec sm" id="m1">Daha 300</button><button class="btn sec sm" id="m2">Hamısını göstər</button>' : ''}`;
     if ($('#m1')) { $('#m1').onclick = () => { lim += 300; draw(); }; $('#m2').onclick = () => { lim = rows.length; draw(); }; }
@@ -1712,12 +1826,13 @@ VIEWS.sayim = async () => {
   const rs = await sb.from('count_sessions').select('*').order('id', { ascending: false }).limit(50);
   let ss = rs.data, offS = false;
   if (rs.error) { if (!isNetErr(rs.error)) throw rs.error; ss = (await cacheGet('sessions')) || []; offS = true; } else cacheSet('sessions', ss);
+  if (S.openCount) { const o = S.openCount; S.openCount = null; return countSession(o.id, isAdmin() && !isMud() && o.ed, o.item); }
   if (S.pendingItem && S.pendingPage === 'sayim') { const op = (ss || []).find(x => x.status === 'acik'); if (op) return countSession(op.id); }
   $('#main').innerHTML = `${offS ? '<div class="msg yel">Oflayn: sayımlar son yenilənmə üzrədir. Yeni sayım açmaq üçün internet lazımdır.</div>' : ''}${S.pendingItem && S.pendingPage === 'sayim' ? `<div class="msg info">Mal: <b>${esc(S.pendingItem.name)}</b>. Açıq sayım yoxdur, əvvəl yeni sayım başlat.</div>` : ''}<div class="card"><h2>Sayım — anbarın sayılması</h2>
   <p class="muted">Yeni sayım aç, malları skan et və ya seçib real sayı yaz. Sətirlər qaralama kimi yazılır, qalığa yalnız admin təsdiqləyəndə təsir edir.</p>
   <div class="row"><div><label>Tarix</label><input type="date" id="sd" value="${today()}"></div><div><label>Qeyd</label><input id="sn" placeholder="məs. Dekabr sayımı"></div></div>
   <button class="btn" id="snew">Yeni sayım başlat</button><div id="sres"></div></div>
-  <div class="card"><h2>Sayımlar</h2>${(ss || []).length ? `<div class="tw"><table><tr><th>№</th><th>Tarix</th><th>Qeyd</th><th>Status</th><th></th></tr>${ss.map(s => `<tr><td>${s.id}</td><td>${fmtD(s.doc_date)}</td><td>${esc(s.note || '')}</td><td><span class="tag ${s.status === 'acik' ? '' : 't-medaxil'}">${s.status === 'acik' ? 'açıq' : 'təsdiqlənib'}</span></td><td><button class="btn sm sec" data-open="${s.id}">Aç</button></td></tr>`).join('')}</table></div>` : '<p class="muted">Hələ sayım yoxdur.</p>'}</div>`;
+  <div class="card"><h2>Sayımlar</h2>${(ss || []).length ? `<div class="tw"><table><tr><th>№</th><th>Tarix</th><th>Qeyd</th><th>Status</th><th></th></tr>${ss.map(s => `<tr><td>${s.id}</td><td>${fmtD(s.doc_date)}</td><td>${esc(s.note || '')}</td><td><span class="tag ${s.status === 'acik' ? '' : 't-medaxil'}">${s.status === 'acik' ? 'açıq' : 'təsdiqlənib'}</span></td><td><button class="btn sm sec" data-open="${s.id}">Aç</button>${s.status !== 'acik' && isAdmin() && !isMud() ? ` <button class="btn sm" data-oed="${s.id}">Düzəliş et</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted">Hələ sayım yoxdur.</p>'}</div>`;
   $('#snew').onclick = async () => {
     $('#snew').disabled = true;
     const { data, error } = await sb.from('count_sessions').insert({ doc_date: $('#sd').value || today(), note: $('#sn').value.trim() || null }).select().single();
@@ -1725,8 +1840,9 @@ VIEWS.sayim = async () => {
     countSession(data.id);
   };
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => countSession(+b.dataset.open));
+  document.querySelectorAll('[data-oed]').forEach(b => b.onclick = () => countSession(+b.dataset.oed, true));
 };
-async function countSession(id) {
+async function countSession(id, ed, focusItem) { // ed: təsdiqlənmiş sayıma admin düzəlişi
   $('#main').innerHTML = '<div class="card muted">Yüklənir…</div>';
   let ses, st, recent = [];
   try {
@@ -1746,7 +1862,8 @@ async function countSession(id) {
   const rec = new Set(recent.map(id => { const i = itemById(id); return i?.stock_item_id || id; }));
   const universe = S.items.filter(i => !i.archived && !i.stock_item_id && ((sys[i.id] || 0) !== 0 || rec.has(i.id)));
   let lines = [], filt = 'all';
-  const open = () => ses.status === 'acik';
+  const isOpen = () => ses.status === 'acik', open = () => isOpen() || ed; if (isOpen()) ed = false;
+  const fixCount = async p => { const { data, error } = await sb.rpc('fix_count', { p_id: id, p }); if (error) throw isNetErr(error) ? new Error('Düzəliş üçün internet lazımdır.') : error; const r = await sb.from('stock').select('id,qty').eq('id', p.item_id || 0); (r.data || []).forEach(x => { sys[x.id] = x.qty; }); refreshSnapshot(); return data; };
   const load = async () => {
     let base;
     try { base = await fetchAll(() => sb.from('count_lines').select('*').eq('session_id', id).order('id')); cacheSet('lines:' + id, base); }
@@ -1764,45 +1881,71 @@ async function countSession(id) {
     const diffOf = l => rnd(l.counted_qty - (l.system_qty || 0));
     const shown = filt === 'unc' ? [] : lines.filter(l => filt !== 'diff' || (l.item_id ? diffOf(l) !== 0 : true));
     const pct = universe.length ? Math.round(done / universe.length * 100) : 0;
-    $('#main').innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">Sayım №${id} — ${fmtD(ses.doc_date)}</h2><span class="tag ${open() ? '' : 't-medaxil'}">${open() ? 'açıq' : 'təsdiqlənib'}</span></div>
+    $('#main').innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">Sayım №${id} — ${fmtD(ses.doc_date)}</h2><span class="tag ${isOpen() ? '' : 't-medaxil'}">${isOpen() ? 'açıq' : 'təsdiqlənib'}</span></div>${ed ? '<div class="msg yel"><b>Düzəliş rejimi.</b> Yeni mal əlavə et və ya sayı dəyiş: hər dəyişiklik dərhal qalığa yazılır.</div>' : ''}
     ${ses.note ? `<p class="muted" style="margin:4px 0 0">${esc(ses.note)}</p>` : ''}
     <div style="margin-top:12px"><div id="prog"><b>Sayılıb ${done} / ${universe.length}</b> <span class="muted">(qalığı və ya son 90 gündə hərəkəti olan mallar${lines.length - done ? `; siyahıdan kənar ${lines.length - done} sətir` : ''})</span></div><div style="height:8px;background:#eef0f3;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--grn)"></div></div></div>
-    <div class="flex noprint" style="margin-top:12px"><button class="btn sec sm" id="bk">← Sayımlar</button>${open() ? '' : '<button class="btn sm" id="act">Fərq aktı</button>'}${open() && isAdmin() ? '<button class="btn sm" id="conf">Təsdiqlə</button>' : ''}${canBas() ? '<button class="btn sm" id="cqr">🏷 QR etiketlər (60×30)</button>' : ''}${isAdmin() ? '<button class="btn sec sm" id="clbl">A4 etiket</button>' : ''}<button class="btn sec sm" id="csv">CSV</button></div></div>
+    <div class="flex noprint" style="margin-top:12px"><button class="btn sec sm" id="bk">← Sayımlar</button>${isOpen() ? '' : '<button class="btn sm" id="act">Fərq aktı</button>'}${!isOpen() && isAdmin() && !isMud() ? `<button class="btn sm ${ed ? 'sec' : ''}" id="edt">${ed ? 'Düzəlişi bitir' : 'Düzəliş et'}</button>` : ''}${isOpen() && isAdmin() ? '<button class="btn sm" id="conf">Təsdiqlə</button>' : ''}${canBas() ? '<button class="btn sm" id="cqr">🏷 QR etiketlər (60×30)</button>' : ''}${isAdmin() ? '<button class="btn sec sm" id="clbl">A4 etiket</button>' : ''}<button class="btn sec sm" id="csv">CSV</button></div></div>
     ${open() ? `<div class="card"><h2>Mal say</h2>${pickHTML('item', 'Kod, ad və ya skan')}<div id="sinfo" class="muted" style="margin:6px 0"></div>
     <div class="row"><div><label id="ql">Real say</label><input id="q" inputmode="decimal"></div><div><label>Qeyd (ixtiyari)</label><input id="ln"></div></div><span id="qh" class="muted"></span>
-    <button class="btn" id="ls">Yadda saxla (qaralama)</button><div id="lres"></div>
-    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Siyahıda olmayan mal</summary><div class="row"><div><label>Ad (sərbəst yaz)</label><input id="fn"></div><div><label>Say</label><input id="fq" inputmode="decimal"></div><div><label>Qeyd</label><input id="fz"></div></div><button class="btn sec sm" id="fs">Əlavə et</button> <span class="muted">admin sonra mala bağlayır</span></details></div>` : ''}
+    <button class="btn" id="ls">${ed ? 'Sayıma yaz' : 'Yadda saxla (qaralama)'}</button><div id="lres"></div>
+    ${ed ? `<details style="margin-top:12px"><summary class="muted">Siyahıda yoxdur? Yeni mal yarat</summary><div class="row"><div><label>Yeni malın adı</label><input id="cnn"></div><div><label>Vahid</label><select id="cnu"><option>əd</option><option>l</option><option>kom</option><option>dəst</option><option>m</option><option>kq</option></select></div></div><button class="btn sec sm" id="cnadd">Yarat və seç</button> <span id="cnres"></span></details>` : ''}<details${ed ? ' class="hide"' : ''} style="margin-top:12px"><summary class="muted" style="cursor:pointer">Siyahıda olmayan mal</summary><div class="row"><div><label>Ad (sərbəst yaz)</label><input id="fn"></div><div><label>Say</label><input id="fq" inputmode="decimal"></div><div><label>Qeyd</label><input id="fz"></div></div><button class="btn sec sm" id="fs">Əlavə et</button> <span class="muted">admin sonra mala bağlayır</span></details></div>` : ''}
     <div class="card"><div class="flex noprint"><button class="btn sm ${filt === 'all' ? '' : 'sec'}" data-f="all">Hamısı (${lines.length})</button><button class="btn sm ${filt === 'unc' ? '' : 'sec'}" data-f="unc">Sayılmayanlar (${unc.length})</button><button class="btn sm ${filt === 'diff' ? '' : 'sec'}" data-f="diff">Fərqlilər</button></div>
     <div class="tw" style="margin-top:10px"><table>${filt === 'unc'
       ? `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th></th></tr>${unc.slice(0, 200).map(i => `<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(qtyCell(sys[i.id] || 0, i))} ${esc(i.unit)}</td><td>${open() ? `<button class="btn sm sec" data-pick="${i.id}">Say</button>` : ''}</td></tr>`).join('')}${unc.length > 200 ? `<tr><td colspan="4" class="muted">… daha ${unc.length - 200} mal (ad üzrə axtarıb sayın)</td></tr>` : ''}`
-      : `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th class="n">Sayılan</th><th class="n">Fərq</th><th></th></tr>${shown.map(l => { const it = itemById(l.item_id), d = diffOf(l); return l.item_id ? `<tr><td>${esc(it?.code)}</td><td>${esc(it?.name)}</td><td class="n">${esc(qtyTxt(l.system_qty || 0, it))}</td><td class="n">${esc(qtyTxt(l.counted_qty, it))}</td><td class="n" style="${dcls(d)}">${sgn(d)}${l._pending ? ' <span class="tag">göndərilməyib</span>' : ''}</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>` : `<tr><td><span class="tag">siyahıda yox</span></td><td>${esc(l.free_name)}${l.note ? ` <span class="muted">(${esc(l.note)})</span>` : ''}</td><td class="n">—</td><td class="n">${l.counted_qty}</td><td class="n">—</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Sətir yoxdur.</td></tr>'}`}</table></div></div>`;
+      : `<tr><th>Kod</th><th>Ad</th><th class="n">Sistem</th><th class="n">Sayılan</th><th class="n">Fərq</th><th></th></tr>${shown.map(l => { const it = itemById(l.item_id), d = diffOf(l); return l.item_id ? `<tr><td>${esc(it?.code)}</td><td>${itA(it)}</td><td class="n">${esc(qtyTxt(l.system_qty || 0, it))}</td><td class="n">${esc(qtyTxt(l.counted_qty, it))}</td><td class="n" style="${dcls(d)}">${sgn(d)}${l._pending ? ' <span class="tag">göndərilməyib</span>' : ''}</td><td>${open() ? `${ed ? `<button class="btn sm sec" data-pick="${l.item_id}">Düzəlt</button> ` : ''}<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>` : `<tr><td><span class="tag">siyahıda yox</span></td><td>${esc(l.free_name)}${l.note ? ` <span class="muted">(${esc(l.note)})</span>` : ''}</td><td class="n">—</td><td class="n">${l.counted_qty}</td><td class="n">—</td><td>${open() ? `<button class="btn sm sec" data-del="${l.id}">✕</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Sətir yoxdur.</td></tr>'}`}</table></div></div>`;
     $('#bk').onclick = () => VIEWS.sayim();
     document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; draw(); });
     $('#csv').onclick = () => dlFile(`Sayim ${id} ${ses.doc_date}.csv`, csvOf(csvRows()), 'text/csv');
     if ($('#act')) $('#act').onclick = actView;
-    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Sətir silinsin?')) return;
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm(ed ? 'Sətir sayımdan silinsin? Qalıqdan da çıxılacaq.' : 'Sətir silinsin?')) return;
+      if (ed) { const l = lines.find(x => String(x.id) === b.dataset.del); try { await fixCount({ line_id: l.id, item_id: l.item_id, remove: true }); await load(); draw(); toast('Sətir silindi, qalıq yeniləndi'); } catch (e) { alert(e.message || e); } return; }
       if (+b.dataset.del < 0) { const l = lines.find(x => String(x.id) === b.dataset.del); if (l) await IDB.qDel(l.client_id); await refreshQueue(); }
       else { if (!navigator.onLine) { alert('Silmək üçün internet lazımdır.'); return; } await sb.from('count_lines').delete().eq('id', b.dataset.del); }
       await load(); draw(); });
     if (open()) bindForm(byItem);
     if ($('#conf')) $('#conf').onclick = confirmAll;
+    if ($('#edt')) $('#edt').onclick = () => { ed = !ed; draw(); };
     if ($('#cqr')) $('#cqr').onclick = () => qrBatchDialog(lines.filter(l => l.item_id && l.counted_qty > 0).map(l => ({ it: itemById(l.item_id), q: l.counted_qty })), `Sayim ${id}`);
     if ($('#clbl')) $('#clbl').onclick = () => labelDialog(lines.filter(l => l.item_id && l.counted_qty > 0).map(l => itemById(l.item_id)));
   };
   const csvRows = () => [['Kod', 'Ad', 'Vahid', 'Sistem', 'Sayılan', 'Fərq', 'Qeyd'], ...lines.map(l => { const it = itemById(l.item_id); return l.item_id ? [it?.code, it?.name, it?.unit, l.system_qty, l.counted_qty, rnd(l.counted_qty - (l.system_qty || 0)), l.note || ''] : ['', l.free_name, '', '', l.counted_qty, '', 'siyahıda yoxdur' + (l.note ? ': ' + l.note : '')]; })];
   const bindForm = byItem => {
     const itemEl = $('#item'); picker(itemEl, 'item', x => { }, x => !x.stock_item_id);
-    const info = () => { const it = itemEl.get(); const k = pcsOf(it); $('#ql').textContent = k ? 'Real say (ədəd)' : 'Real say'; $('#sinfo').innerHTML = it ? `Sistemdə: <b>${esc(qtyTxt(sys[it.id] || 0, it))}</b>${byItem[it.id] ? ' · artıq sayılıb (yeniləyəcək)' : ''}` : ''; const v = num($('#q').value); $('#qh').textContent = k && v > 0 ? `${v} ədəd = ${rnd(v / k)} ${it.unit}` : ''; };
+    let hc = {};
+    const infoEd = async (it, k) => { // indiki qalıq və düzəlişdən sonra olacaq qalıq
+      $('#ql').textContent = k ? 'Real say (ədəd)' : 'Real say'; const box = $('#sinfo'); if (!it) { box.innerHTML = ''; return; }
+      try { hc[it.id] ||= itemRows(it); const rows = await hc[it.id]; if (!box.isConnected || itemEl.get()?.id !== it.id) return;
+        const ex = byItem[it.id], now = stockWalk(rows).qty, v0 = num($('#q').value), v = v0 >= 0 && $('#q').value.trim() !== '' ? (k ? rnd(v0 / k) : v0) : null;
+        const D = ses.doc_date, before = rnd(rows.filter(m => m.source !== 'defter' && m.type in HSGN && (m.doc_date < D || (m.type === 'sayim' && m.doc_date === D))).reduce((s, m) => s + HSGN[m.type] * m.qty * (m._f ?? 1), 0));
+        const aft = v == null ? null : ex ? rnd(now + v - ex.counted_qty) : stockWalk([...rows, { id: 1e12, type: 'sayim', source: 'app', doc_date: D, qty: v - before, item_id: it.id }]).qty;
+        box.innerHTML = `${ex ? `Bu sayımda: <b>${esc(qtyTxt(ex.counted_qty, it))}</b>` : `Bu sayımda yoxdur, yeni sətir olacaq (${fmtD(D)} əvvəli sistemdə: ${esc(qtyTxt(before, it))})`} · indiki qalıq: <b>${esc(qtyTxt(now, it))}</b>${aft != null ? ` → düzəlişdən sonra: <b style="color:var(--${aft < 0 ? 'red' : 'grn'})">${esc(qtyTxt(aft, it))}</b>` : ''}`; }
+      catch (e) { box.textContent = isNetErr(e) ? 'İnternet lazımdır.' : e.message || e; }
+    };
+    if ($('#cnadd')) $('#cnadd').onclick = async () => {
+      const name = $('#cnn').value.trim().toLocaleUpperCase('az'); if (!name) return;
+      if (S.items.some(i => i.name === name)) { $('#cnres').textContent = 'Bu ad artıq var.'; return; }
+      const max = Math.max(0, ...S.items.map(i => +String(i.code).replace(/\D/g, '') || 0));
+      const { data, error } = await sb.from('items').insert({ code: 'EH-' + String(max + 1).padStart(4, '0'), name, unit: $('#cnu').value }).select().single();
+      if (error) { $('#cnres').textContent = error.message; return; }
+      S.items.push(data); itemEl.set(data); info(); $('#cnres').textContent = `${data.code} yaradıldı və seçildi`; $('#cnn').value = ''; newItemToast(data); $('#q').focus();
+    };
+    const info = () => { const it = itemEl.get(); const k = pcsOf(it); if (ed) return infoEd(it, k); $('#ql').textContent = k ? 'Real say (ədəd)' : 'Real say'; $('#sinfo').innerHTML = it ? `Sistemdə: <b>${esc(qtyTxt(sys[it.id] || 0, it))}</b>${byItem[it.id] ? ' · artıq sayılıb (yeniləyəcək)' : ''}` : ''; const v = num($('#q').value); $('#qh').textContent = k && v > 0 ? `${v} ədəd = ${rnd(v / k)} ${it.unit}` : ''; };
     itemEl.addEventListener('mousedown', () => setTimeout(info, 250)); $('#item input').addEventListener('input', () => setTimeout(info, 50)); $('#q').addEventListener('input', info);
     new MutationObserver(info).observe(itemEl, { attributes: true, attributeFilter: ['data-val'] });
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { itemEl.set(itemById(+b.dataset.pick)); info(); scrollTo(0, 0); $('#q').focus(); });
     usePending(itemEl, 'sayim');
+    if (focusItem) { const fi = itemById(focusItem); focusItem = null; if (fi && !fi.stock_item_id) { itemEl.set(fi); info(); setTimeout(() => $('#q')?.focus(), 100); } }
     $('#ls').onclick = async () => {
       const it = itemEl.get(), v = num($('#q').value);
       if (!it || !(v >= 0) || $('#q').value.trim() === '') { $('#lres').innerHTML = '<div class="msg red">Malı seç və sayı yaz.</div>'; return; }
       const k = pcsOf(it), counted = k ? rnd(v / k) : v, ex = byItem[it.id];
       const row = { item_id: it.id, system_qty: sys[it.id] || 0, counted_qty: counted, note: $('#ln').value.trim() || null };
       $('#ls').disabled = true;
+      if (ed) {
+        try { const r = await fixCount({ item_id: it.id, counted_qty: counted, note: row.note }); await load(); draw(); $('#lres').innerHTML = `<div class="msg grn">✅ ${esc(it.name)}: ${esc(qtyTxt(counted, it))} ${r?.act === 'added' ? 'sayıma əlavə olundu' : 'düzəldildi'}. İndiki qalıq: <b>${esc(qtyTxt(sys[it.id] ?? 0, it))}</b></div>`; saved(); }
+        catch (e) { $('#lres').innerHTML = `<div class="msg red">${esc(e.message || e)}</div>`; $('#ls').disabled = false; }
+        return;
+      }
       const pend = S.queue.find(q => q.kind === 'cl' && q.session_id === id && q.row.item_id === it.id);
       let out;
       try { out = await submit({ ...(pend || {}), kind: 'cl', session_id: id, existing_id: pend ? pend.existing_id : (ex && ex.id > 0 ? ex.id : 0), row, label: `Sayım №${id}: ${it.name} = ${counted}` }); }
@@ -2221,7 +2364,7 @@ VIEWS.satici = async () => {
     const all = g.inv.flatMap(i => i.ls);
     $('#sout').innerHTML = `<div class="card"><div class="flex"><button class="btn sm sec noprint" id="sbk" type="button">← Bütün satıcılar</button><h2 style="margin:0">${esc(g.name)}</h2></div><p style="margin:8px 0 0">${g.inv.length} qaimə · ${all.length} mal sətri${pc ? ` · cəmi <b>${money(sum(all))} ₼</b>${noP(all) ? ` <span class="tag red">${noP(all)} malın qiyməti yoxdur</span>` : ''}` : ''}</p></div>` + g.inv.map((x, n) => `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">${x.no ? 'Qaimə № ' + esc(x.no) : 'Qaimə № yazılmayıb'} · ${fmtD(x.date)}</h2><span class="flex noprint">${x.d?.photo ? `<button class="btn sm" data-sp="${n}" type="button">📷 Qaimə şəkli</button>` : '<span class="tag">şəkil yoxdur</span>'}${x.d ? `<button class="btn sm sec" data-spr="${x.d.id}" type="button">Çap</button>${isAdmin() && !isMud() ? `<button class="btn sm sec" data-sed="${x.d.id}" type="button">Düzəlt</button>` : ''}` : ''}</span></div>
       <p class="muted" style="margin:4px 0 8px">${x.d ? `Mədaxil sənədi ${esc(x.d.doc_no)} · anbara ${fmtD(x.d.doc_date)}` : 'Sənədsiz mədaxil'}${x.d?.note ? ' · ' + esc(x.d.note) : ''}</p>
-      <div class="tw"><table><tr><th>Kod</th><th>Mal</th><th class="n">Say</th>${pc ? '<th class="n">Qiymət ₼</th><th class="n">Məbləğ ₼</th>' : ''}</tr>${x.ls.map(m => { const i = itemById(m.item_id); return `<tr><td>${esc(i?.code)}</td><td class="w">${esc(i?.name)}${m.invoice_name ? `<br><span class="muted">qaimədə: ${esc(m.invoice_name)}</span>` : ''}</td><td class="n">${m.qty} ${esc(i?.unit || '')}</td>${pc ? `<td class="n">${m.price != null ? money(m.price) : '—'}</td><td class="n">${m.price != null ? money(m.price * m.qty) : '—'}</td>` : ''}</tr>`; }).join('')}${pc ? `<tr><td></td><td><b>Cəmi</b></td><td></td><td></td><td class="n"><b>${noP(x.ls) === x.ls.length ? '—' : money(sum(x.ls))}</b></td></tr>` : ''}</table></div></div>`).join('');
+      <div class="tw"><table><tr><th>Kod</th><th>Mal</th><th class="n">Say</th>${pc ? '<th class="n">Qiymət ₼</th><th class="n">Məbləğ ₼</th>' : ''}</tr>${x.ls.map(m => { const i = itemById(m.item_id); return `<tr><td>${esc(i?.code)}</td><td class="w">${itA(i)}${m.invoice_name ? `<br><span class="muted">qaimədə: ${esc(m.invoice_name)}</span>` : ''}</td><td class="n">${m.qty} ${esc(i?.unit || '')}</td>${pc ? `<td class="n">${m.price != null ? money(m.price) : '—'}</td><td class="n">${m.price != null ? money(m.price * m.qty) : '—'}</td>` : ''}</tr>`; }).join('')}${pc ? `<tr><td></td><td><b>Cəmi</b></td><td></td><td></td><td class="n"><b>${noP(x.ls) === x.ls.length ? '—' : money(sum(x.ls))}</b></td></tr>` : ''}</table></div></div>`).join('');
     $('#sbk').onclick = () => { SUP_OPEN = null; draw(); };
     document.querySelectorAll('#sout [data-sp]').forEach(b => b.onclick = async () => { const u = await signed(g.inv[+b.dataset.sp].d.photo); if (u) showPhoto(u); else toast('Şəkil açılmadı'); });
     document.querySelectorAll('#sout [data-spr]').forEach(b => b.onclick = () => printDoc(+b.dataset.spr));
@@ -2371,12 +2514,13 @@ VIEWS.hereketler = async () => {
   $('#main').innerHTML = `<div class="card noprint"><h2>${myRole() === 'anbardar' ? 'Mənim yazılarım' : 'Hərəkətlər — anbardan nə, haraya çıxıb'}</h2>
   <div class="flex"><button class="btn sec sm" data-r="0">Bu gün</button><button class="btn sec sm" data-r="1">Dünən</button><button class="btn sec sm" data-r="7">Son 7 gün</button><button class="btn sec sm" data-r="30">Son 30 gün</button></div>
   <div class="row"><div><label>Başlanğıc</label><input type="date" id="a" value="${today()}"></div><div><label>Son</label><input type="date" id="b" value="${today()}"></div>
-  <div><label>Növ</label><select id="tp"><option value="mexaric,kocurme">Çıxışlar (məxaric + köçürmə)</option><option value="mexaric">Yalnız məxaric</option><option value="kocurme">Yalnız köçürmə</option><option value="medaxil">Mədaxil</option><option value="qaytarma">Geri qaytarma</option><option value="temirden">Təmirdən qayıdış</option><option value="">Hamısı</option></select></div></div>
+  <div><label>Növ</label><select id="tp"><option value="mexaric,kocurme">Çıxışlar (məxaric + köçürmə)</option><option value="mexaric">Yalnız məxaric</option><option value="kocurme">Yalnız köçürmə</option><option value="medaxil">Mədaxil</option><option value="qaytarma">Geri qaytarma</option><option value="temirden">Təmirdən qayıdış</option><option value="sayim">Sayım</option><option value="">Hamısı</option></select></div></div>
   <div class="row"><div><label>Avtobus (boş = hamısı)</label>${pickHTML('bus', 'Hamısı')}</div><div><label>Mal (boş = hamısı)</label>${pickHTML('item', 'Hamısı')}</div></div>
   <button class="btn" id="run">Göstər</button> <button class="btn sec" id="csv">Excel-ə yüklə</button> <button class="btn sec" onclick="print()">Çap</button> <button class="btn sec" id="bcard">Avtobus kartı</button></div><div id="out"></div>`;
   const busEl = $('#bus'), itemEl = $('#item'); picker(busEl, 'bus'); picker(itemEl, 'item');
   $('#bcard').onclick = () => { const b = busEl.get(); if (!b) { alert('Əvvəl avtobusu seç'); return; } busCard(b.plate); };
   if (S.hTp != null) { $('#tp').value = S.hTp; S.hTp = null; }
+  if (S.hBack) { $('#a').value = S.hBack.a; $('#b').value = S.hBack.b; $('#tp').value = S.hBack.tp; S.hBack = null; }
   const T = { mexaric: 'Məxaric', medaxil: 'Mədaxil', qaytarma: 'Qaytarma', temirden: 'Təmirdən', sayim: 'Sayım', kocurme: 'Köçürmə' };
   let rows = [], docsMap = {};
   const run = async () => {
@@ -2397,18 +2541,23 @@ VIEWS.hereketler = async () => {
     const OLD = { temir: 'təmirə', hurda: 'yararsız', yoxdur: '—' };
     const nBus = new Set(rows.map(r => r.bus_plate).filter(Boolean)).size;
     docsMap = {}; { const ids = [...new Set(rows.map(r => r.doc_id).filter(Boolean))]; for (let k = 0; k < ids.length; k += 100) { const { data: dd } = await sb.from('documents').select('*').in('id', ids.slice(k, k + 100)); (dd || []).forEach(d => { docsMap[d.id] = d; }); } }
-    const rowHTML = r => { const i = itemById(r.item_id); return `<tr><td>${r.source === 'app' ? whenCell(r.doc_date, r.created_at) : fmtD(r.doc_date)}</td><td><span class="tag ${TCLS[r.type]}">${T[r.type]}</span></td><td>${r.from_bus ? `<a href="#" data-card="${esc(r.from_bus)}">${esc(r.from_bus)}</a> → ` : ''}${r.bus_plate ? `<a href="#" data-card="${esc(r.bus_plate)}">${esc(r.bus_plate)}</a>` : ''}</td><td>${esc(i?.code)}</td><td>${esc(i?.name)}${posTxt(r.position)}${r.warn_reason ? `<br><span class="tag red">${esc(r.warn_reason)}</span>` : ''}</td><td class="n">${esc(qtyTxt(r.qty, i))}</td>${canPrice() ? `<td class="n">${r.price != null ? money(r.price) : ''}</td>` : ''}<td>${esc(r.mechanic || r.supplier || '')}${r.type === 'medaxil' && (r.invoice_no || r.invoice_date || r.invoice_name) ? `<br><span class="muted">${r.invoice_no ? 'Qaimə ' + esc(r.invoice_no) : ''}${r.invoice_date ? ' (' + fmtD(r.invoice_date) + ')' : ''}${r.invoice_name ? ' · «' + esc(r.invoice_name) + '»' : ''}</span>` : ''}</td><td>${r.type === 'medaxil' ? '' : r.old_part ? OLD[r.old_part] : ''}${r.old_photo ? ` <img class="th" data-ph="${esc(r.old_photo)}">` : ''}</td><td>${esc(r.note || '')}</td><td>${r.source === 'defter' ? '<span class="muted">dəftər</span>' : esc(who(r.created_by))}</td><td class="noprint">${isAdmin() ? `<button class="btn sm sec" data-edit="${r.id}">Düzəlt</button>` : (r.created_by === S.user.id && r.source === 'app' ? (reqOf[r.id] ? `<span class="tag">${reqOf[r.id] === 'open' ? 'sorğu açıqdır' : reqOf[r.id] === 'done' ? 'düzəldildi' : 'rədd edildi'}</span>` : `<button class="btn sm sec" data-cr="${r.id}">Düzəliş istə</button>`) : '')}</td></tr>`; };
+    const rowHTML = r => { const i = itemById(r.item_id); return `<tr><td>${r.source === 'app' ? whenCell(r.doc_date, r.created_at) : fmtD(r.doc_date)}</td><td><span class="tag ${TCLS[r.type]}">${T[r.type]}</span></td><td>${r.from_bus ? `<a href="#" data-card="${esc(r.from_bus)}">${esc(r.from_bus)}</a> → ` : ''}${r.bus_plate ? `<a href="#" data-card="${esc(r.bus_plate)}">${esc(r.bus_plate)}</a>` : ''}</td><td>${esc(i?.code)}</td><td>${itA(i)}${posTxt(r.position)}${r.warn_reason ? `<br><span class="tag red">${esc(r.warn_reason)}</span>` : ''}</td><td class="n">${esc(qtyTxt(r.qty, i))}</td>${canPrice() ? `<td class="n">${r.price != null ? money(r.price) : ''}</td>` : ''}<td>${esc(r.mechanic || r.supplier || '')}${r.type === 'medaxil' && (r.invoice_no || r.invoice_date || r.invoice_name) ? `<br><span class="muted">${r.invoice_no ? 'Qaimə ' + esc(r.invoice_no) : ''}${r.invoice_date ? ' (' + fmtD(r.invoice_date) + ')' : ''}${r.invoice_name ? ' · «' + esc(r.invoice_name) + '»' : ''}</span>` : ''}</td><td>${r.type === 'medaxil' ? '' : r.old_part ? OLD[r.old_part] : ''}${r.old_photo ? ` <img class="th" data-ph="${esc(r.old_photo)}">` : ''}</td><td>${esc(r.note || '')}</td><td>${r.source === 'defter' ? '<span class="muted">dəftər</span>' : esc(who(r.created_by))}</td><td class="noprint">${isAdmin() ? `<button class="btn sm sec" data-edit="${r.id}">Düzəlt</button>` : (r.created_by === S.user.id && r.source === 'app' ? (reqOf[r.id] ? `<span class="tag">${reqOf[r.id] === 'open' ? 'sorğu açıqdır' : reqOf[r.id] === 'done' ? 'düzəldildi' : 'rədd edildi'}</span>` : `<button class="btn sm sec" data-cr="${r.id}">Düzəliş istə</button>`) : '')}</td></tr>`; };
     const ncol = canPrice() ? 12 : 11;
     const docHead = (d, ls) => `<tr class="dochead"><td colspan="${ncol}">📄 ${DT[d.type]} <b>${esc(d.doc_no)}</b> · ${fmtD(d.doc_date)}${d.created_at ? ' · 🕒 ' + fmtT(d.created_at) : ''} · ${d.type === 'mexaric' ? esc(d.bus_plate || '') : esc(d.supplier || '')} · ${ls.length} sətir${d.cancelled ? ' <span class="tag red">ləğv</span>' : ''}<span class="noprint" style="float:right"><button class="btn sm sec" data-pd="${d.id}" type="button">Çap</button>${d.type === 'medaxil' && canBas() ? `<button class="btn sm sec" data-qrd="${d.id}" type="button">🏷 QR</button>` : ''}${isAdmin() ? `<button class="btn sm" data-ed="${d.id}" type="button">Sənədi düzəlt</button>` : (d.created_by === S.user.id ? (ls.some(l => reqOf[l.id]) ? ' <span class="tag">sorğu göndərilib</span>' : `<button class="btn sm sec" data-cd="${ls[0].id}" data-dn="${esc(d.doc_no)}" type="button">Sənəd üzrə düzəliş istə</button>`) : '')}</span></td></tr>`;
     const body = (() => { const out = [], done = new Set(); for (const r of rows) { const d = r.doc_id && docsMap[r.doc_id]; if (!d) { out.push(rowHTML(r)); continue; } if (done.has(d.id)) continue; done.add(d.id); const ls = rows.filter(x => x.doc_id === d.id).sort((x, y) => x.id - y.id); out.push(docHead(d, ls)); ls.forEach(l => out.push(rowHTML(l))); } return out.join(''); })();
     const mdx = rows.filter(r => r.type === 'medaxil');
     $('#out').innerHTML = `<div class="card"><h2>${fmtD(a)}${a !== b ? ' – ' + fmtD(b) : ''}: ${rows.length} sətir, ${nBus} avtobus</h2>${mdx.length && canBas() ? `<div class="noprint" style="margin:0 0 10px"><button class="btn" id="qrall" type="button">🏷 QR etiketlər (60×30) — göstərilən ${mdx.length} mədaxil sətri</button></div>` : ''}${rows.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Növ</th><th>Avtobus</th><th>Kod</th><th>Mal</th><th class="n">Say</th>${canPrice() ? '<th class="n">Qiymət ₼</th>' : ''}<th>Usta / təchizatçı</th><th>Köhnə hissə</th><th>Qeyd</th><th>Yazan</th><th></th></tr>${body}</table></div>` : '<p class="muted">Bu dövrdə yazı yoxdur.</p>'}</div>`;
     loadPhotos();
-    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editMovement(+b.dataset.edit, run));
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const m = rows.find(x => x.id === +b.dataset.edit), sn = cntNo(m); S.hBack = { a: $('#a').value, b: $('#b').value, tp: $('#tp').value };
+      if (!isMud() && m.doc_id && DT[m.type]) return openDocEdit(m.doc_id, m.type);
+      if (!isMud() && sn) { S.openCount = { id: sn, ed: true, item: m.item_id }; return go('sayim'); }
+      S.hBack = null; editMovement(m.id, run);
+    });
     document.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => printDoc(+b.dataset.pd));
     document.querySelectorAll('[data-qrd]').forEach(b => b.onclick = () => qrForDoc(+b.dataset.qrd));
     if ($('#qrall')) $('#qrall').onclick = () => qrBatchDialog(mdx.map(r => ({ it: itemById(r.item_id), q: r.qty })), `Medaxil ${a}${a !== b ? '_' + b : ''}`);
-    document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editDoc(+b.dataset.ed, run));
+    document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { S.hBack = { a: $('#a').value, b: $('#b').value, tp: $('#tp').value }; openDocEdit(+b.dataset.ed, docsMap[b.dataset.ed].type); });
     document.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => askCorrection(+b.dataset.cd, run, `[${b.dataset.dn}] `));
     document.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => askCorrection(+b.dataset.cr, run));
   };
@@ -2603,13 +2752,13 @@ VIEWS.xeber = async () => {
   const from = daysAgo(60);
   const w = await fetchAll(() => sb.from('movements').select('id,doc_id,type,doc_date,bus_plate,from_bus,item_id,qty,position,mechanic,note,warn_reason,old_photo,created_by,created_at').not('warn_reason', 'is', null).eq('cancelled', false).gte('doc_date', from).order('doc_date', { ascending: false }));
   const wh = await warnHist(w);
-  const st = await fetchAll(() => sb.from('stock').select('*').not('min_qty', 'is', null));
-  const low = st.filter(r => r.qty < r.min_qty);
+  const st = (await fetchAll(() => sb.from('stock').select('*').order('code'))).filter(r => !r.stock_item_id && !itemById(r.id)?.archived);
+  const low = st.filter(r => r.min_qty != null && r.qty < r.min_qty), neg = st.filter(r => r.qty < 0).sort((a, b) => a.qty - b.qty);
   const rep = await fetchAll(() => sb.from('repairs').select('*').eq('status', 'temirde'));
   const late = rep.filter(r => daysBetween(r.sent_date, today()) > 14);
   const lo = (await fetchAll(() => sb.from('orders').select('*').eq('status', 'acik').order('order_date')).catch(() => [])).filter(ordLate);
   const ko = await fetchAll(() => sb.from('movements').select('doc_date,bus_plate,from_bus,item_id,qty,mechanic,note').eq('type', 'kocurme').eq('cancelled', false).gte('doc_date', from).order('doc_date', { ascending: false }));
-  $('#main').innerHTML = (lo.length ? `<div class="card"><h2>Gecikən sifarişlər (${lo.length})</h2>${ordersTable(lo, false)}<button class="btn sm sec" data-go2="sifaris" type="button" onclick="go('sifaris')">Sifarişlərə keç</button></div>` : '') + `<div class="card"><h2>Az qalan mallar (${low.length})</h2>${low.length ? `<table><tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th class="n">Min.</th></tr>${low.map(r => `<tr class="low"><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="n">${r.qty}</td><td class="n">${r.min_qty}</td></tr>`).join('')}</table>` : '<p class="muted">Yoxdur. Minimum həddi "Mallar" bölməsində qoyulur.</p>'}</div>
+  $('#main').innerHTML = (lo.length ? `<div class="card"><h2>Gecikən sifarişlər (${lo.length})</h2>${ordersTable(lo, false)}<button class="btn sm sec" data-go2="sifaris" type="button" onclick="go('sifaris')">Sifarişlərə keç</button></div>` : '') + (neg.length ? `<div class="card" id="negc"><h2>Qalığı mənfi olan mallar (${neg.length})</h2><p class="muted">Anbarda olandan çox verilib: ya sayımda, ya mədaxildə say çatmır. Hərəkətlərini görmək üçün malın adına bas.</p><table><tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th></tr>${neg.map(r => `<tr class="low"><td>${esc(r.code)}</td><td>${itA(r, esc(r.name))}</td><td class="n" style="color:var(--red);font-weight:700">${r.qty} ${esc(r.unit)}</td></tr>`).join('')}</table></div>` : '') + `<div class="card"><h2>Az qalan mallar (${low.length})</h2>${low.length ? `<table><tr><th>Kod</th><th>Ad</th><th class="n">Qalıq</th><th class="n">Min.</th></tr>${low.map(r => `<tr class="low"><td>${esc(r.code)}</td><td>${itA(r, esc(r.name))}</td><td class="n">${r.qty}</td><td class="n">${r.min_qty}</td></tr>`).join('')}</table>` : '<p class="muted">Yoxdur. Minimum həddi "Mallar" bölməsində qoyulur.</p>'}</div>
   <div class="card"><h2>Xəbərdarlıqla yazılanlar — son 60 gün (${w.length})</h2>${w.length ? `<p class="muted">Təfsilat üçün sətrə bas.</p><div class="tw"><table><tr><th>Tarix</th><th>Avtobus</th><th>Mal</th><th class="n">Say</th><th>Problem</th><th>Yazılan səbəb</th><th>Usta</th><th></th></tr>${w.map(m => `<tr data-w="${m.id}" style="cursor:pointer"><td>${fmtD(m.doc_date)}</td><td>${esc(m.bus_plate)}</td><td>${esc(itemById(m.item_id)?.name)}</td><td class="n">${esc(qtyCell(m.qty, itemById(m.item_id)))}</td><td class="w" style="color:#c0392b">${warnWhat(m, wh).notes.map(esc).join('<br>')}</td><td class="w">${esc(warnSplit(m.warn_reason).why)}</td><td>${esc(m.mechanic)}</td><td><button class="btn sm sec" type="button">Bax</button></td></tr>`).join('')}</table></div>` : '<p class="muted">Yoxdur.</p>'}</div>
   <div class="card"><h2>Avtobusdan avtobusa köçürmələr — son 60 gün (${ko.length})</h2>${ko.length ? `<div class="tw"><table><tr><th>Tarix</th><th>Haradan</th><th>Haraya</th><th>Mal</th><th class="n">Say</th><th>Usta</th><th>Səbəb</th></tr>${ko.map(m => `<tr><td>${fmtD(m.doc_date)}</td><td>${esc(m.from_bus)}</td><td>${esc(m.bus_plate)}</td><td>${esc(itemById(m.item_id)?.name)}</td><td class="n">${esc(qtyCell(m.qty, itemById(m.item_id)))}</td><td>${esc(m.mechanic)}</td><td>${esc(m.note || '')}</td></tr>`).join('')}</table></div>` : '<p class="muted">Yoxdur.</p>'}</div>
   <div class="card"><h2>14 gündən çox təmirdə qalanlar (${late.length})</h2>${late.length ? `<table><tr><th>Göndərilib</th><th>Mal</th><th>Harada</th></tr>${late.map(r => `<tr><td>${fmtD(r.sent_date)}</td><td>${esc(itemById(r.item_id)?.name)}</td><td>${esc(r.sent_to || '')}</td></tr>`).join('')}</table>` : '<p class="muted">Yoxdur.</p>'}</div>`;
@@ -2679,7 +2828,7 @@ VIEWS.mallar = async () => {
     const rows = all.slice(0, lim);
     $('#more').innerHTML = `<span class="muted">${rows.length} / ${all.length} göstərilir</span>${all.length > lim ? '<button class="btn sec sm" id="m1">Daha 200</button><button class="btn sec sm" id="m2">Hamısını göstər</button>' : ''}`;
     if ($('#m1')) { $('#m1').onclick = () => { lim += 200; draw(); }; $('#m2').onclick = () => { lim = all.length; draw(); }; }
-    $('#t').innerHTML = `<tr><th>Etiket</th><th>Kod</th><th>Ad</th>${S.nick.on ? '<th>İşlək ad</th><th>Neçə dəfə</th>' : ''}<th>Vahid</th><th>Qiymət ₼</th><th>Min. qalıq</th><th>Normal müddət (gün)</th><th>Xəbərdarlıq yox</th><th>Cüt</th><th>Qalıqdan silinən (kod)</th><th>Əmsal</th><th>Ədəd / vahid</th><th>Yerə görə say</th></tr>` + rows.map(i => `<tr><td style="white-space:nowrap"><input type="checkbox" data-sel="${i.id}" ${SEL.has(i.id) ? 'checked' : ''} style="width:auto"> <button class="btn sm sec" data-lbl="${i.id}">Etiket</button></td><td>${esc(i.code)}</td><td style="min-width:280px">${isAdmin() ? `<input data-k="name" data-id="${i.id}" value="${esc(i.name)}" style="min-width:270px">` : `<b>${esc(i.name)}</b>`}</td>${S.nick.on ? `<td><input data-nick="${i.id}" value="${esc(nickN(i.id))}" style="min-width:170px" ${isAdmin() ? '' : 'disabled'}></td><td class="n" data-nc="${i.id}">${nickC(i.id) || ''}</td>` : ''}<td><input data-k="unit" data-id="${i.id}" value="${esc(i.unit)}" style="width:60px"></td><td><input data-k="price" data-id="${i.id}" value="${i.price ?? ''}" style="width:80px"></td><td><input data-k="min_qty" data-id="${i.id}" value="${i.min_qty ?? ''}" style="width:70px"></td><td><input data-k="normal_days" data-id="${i.id}" value="${i.normal_days ?? ''}" style="width:70px"></td><td><input type="checkbox" data-k="no_warn" data-id="${i.id}" ${i.no_warn ? 'checked' : ''} style="width:auto"></td><td><input type="checkbox" data-k="paired" data-id="${i.id}" ${i.paired ? 'checked' : ''} style="width:auto"></td><td><input data-k="stock_item_id" data-id="${i.id}" value="${esc(itemById(i.stock_item_id)?.code || '')}" placeholder="—" style="width:90px" title="${esc(itemById(i.stock_item_id)?.name || '')}"></td><td><input data-k="stock_factor" data-id="${i.id}" value="${i.stock_factor ?? 1}" style="width:60px"></td><td><input data-k="pcs_per_unit" data-id="${i.id}" value="${i.pcs_per_unit ?? ''}" placeholder="—" style="width:60px"></td><td><input data-k="pos_qty" data-id="${i.id}" value="${esc(posQtyTxt(i.pos_qty))}" placeholder="məs. QABAQ=2, A/SOL=1" style="min-width:190px"></td></tr>`).join('');
+    $('#t').innerHTML = `<tr><th>Etiket</th><th>Kod</th><th>Ad</th>${S.nick.on ? '<th>İşlək ad</th><th>Neçə dəfə</th>' : ''}<th>Vahid</th><th>Qiymət ₼</th><th>Min. qalıq</th><th>Normal müddət (gün)</th><th>Xəbərdarlıq yox</th><th>Cüt</th><th>Qalıqdan silinən (kod)</th><th>Əmsal</th><th>Ədəd / vahid</th><th>Yerə görə say</th></tr>` + rows.map(i => `<tr><td style="white-space:nowrap"><input type="checkbox" data-sel="${i.id}" ${SEL.has(i.id) ? 'checked' : ''} style="width:auto"> <button class="btn sm sec" data-lbl="${i.id}">Etiket</button> <button class="btn sm sec" data-item="${i.id}" type="button">Tarixçə</button></td><td>${esc(i.code)}</td><td style="min-width:280px">${isAdmin() ? `<input data-k="name" data-id="${i.id}" value="${esc(i.name)}" style="min-width:270px">` : `<b>${esc(i.name)}</b>`}</td>${S.nick.on ? `<td><input data-nick="${i.id}" value="${esc(nickN(i.id))}" style="min-width:170px" ${isAdmin() ? '' : 'disabled'}></td><td class="n" data-nc="${i.id}">${nickC(i.id) || ''}</td>` : ''}<td><input data-k="unit" data-id="${i.id}" value="${esc(i.unit)}" style="width:60px"></td><td><input data-k="price" data-id="${i.id}" value="${i.price ?? ''}" style="width:80px"></td><td><input data-k="min_qty" data-id="${i.id}" value="${i.min_qty ?? ''}" style="width:70px"></td><td><input data-k="normal_days" data-id="${i.id}" value="${i.normal_days ?? ''}" style="width:70px"></td><td><input type="checkbox" data-k="no_warn" data-id="${i.id}" ${i.no_warn ? 'checked' : ''} style="width:auto"></td><td><input type="checkbox" data-k="paired" data-id="${i.id}" ${i.paired ? 'checked' : ''} style="width:auto"></td><td><input data-k="stock_item_id" data-id="${i.id}" value="${esc(itemById(i.stock_item_id)?.code || '')}" placeholder="—" style="width:90px" title="${esc(itemById(i.stock_item_id)?.name || '')}"></td><td><input data-k="stock_factor" data-id="${i.id}" value="${i.stock_factor ?? 1}" style="width:60px"></td><td><input data-k="pcs_per_unit" data-id="${i.id}" value="${i.pcs_per_unit ?? ''}" placeholder="—" style="width:60px"></td><td><input data-k="pos_qty" data-id="${i.id}" value="${esc(posQtyTxt(i.pos_qty))}" placeholder="məs. QABAQ=2, A/SOL=1" style="min-width:190px"></td></tr>`).join('');
     document.querySelectorAll('#t [data-sel]').forEach(c => c.onchange = () => { c.checked ? SEL.add(+c.dataset.sel) : SEL.delete(+c.dataset.sel); $('#lblsel').textContent = `Etiket çap et (${SEL.size})`; });
     document.querySelectorAll('#t [data-lbl]').forEach(b => b.onclick = () => labelDialog([itemById(+b.dataset.lbl)]));
     document.querySelectorAll('#t [data-nick]').forEach(n => n.onchange = async () => {
