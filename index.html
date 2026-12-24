@@ -324,7 +324,7 @@ html.dark .shelf{background:#2c2510;border-color:#7a6115}
 .nwi h2{font-size:19px}#nwb button{padding:8px 3px;font-size:14px}
 .nwp{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:11px 6px;font:inherit;color:inherit;cursor:pointer}
 .nwp:hover,.nwp:focus-visible{background:var(--accbg)}.nwp small{display:block;color:var(--muted);font-weight:400}.nwp i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
-.nwp.on{background:#fdeeeb}.nwp.on i{color:var(--red);font-weight:650}html.dark .nwp.on{background:#3a1c16}html.dark .nwp:hover{background:#1d2a44}
+.cfm-l .nwp b{white-space:normal}.nwp.on{background:#fdeeeb}.nwp.on i{color:var(--red);font-weight:650}html.dark .nwp.on{background:#3a1c16}html.dark .nwp:hover{background:#1d2a44}
 .cfm-a .btn:disabled{opacity:.45;cursor:not-allowed}
 .tag.used{background:#fdf0c8;color:#8a5a00}
 html.dark .tag.used{background:#3d3110;color:#f5d37a}
@@ -440,7 +440,7 @@ const roRes = () => { const res = { data: null, error: { message: RO_MSG, code: 
   const px = new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok, er) => Promise.resolve(res).then(ok, er) : () => px, apply: () => px }); return px; };
 const roOn = () => (typeof S !== 'undefined') && S.profile?.role === 'mudiriyyet';
 { const _from = sb.from.bind(sb); sb.from = t => { const q = _from(t); if (!roOn()) return q; for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => roRes(); return q; };
-  const _rpc = sb.rpc.bind(sb), RO_RPC = ['save_doc', 'fix_doc', 'fix_doc_lines', 'fix_count', 'fix_any', 'fix_seen', 'shelf_report', 'shelf_decide', 'review_item', 'set_item_photo', 'set_line_photo']; sb.rpc = (f, a, o) => roOn() && RO_RPC.includes(f) ? roRes() : _rpc(f, a, o);
+  const _rpc = sb.rpc.bind(sb), RO_RPC = ['save_doc', 'fix_doc', 'fix_doc_lines', 'fix_count', 'fix_any', 'fix_seen', 'shelf_report', 'shelf_decide', 'review_item', 'merge_into', 'set_item_photo', 'set_line_photo']; sb.rpc = (f, a, o) => roOn() && RO_RPC.includes(f) ? roRes() : _rpc(f, a, o);
   const _st = sb.storage.from.bind(sb.storage); sb.storage.from = b => { const x = _st(b); if (roOn()) for (const m of ['upload', 'update', 'remove', 'move']) x[m] = async () => ({ data: null, error: { message: RO_MSG } }); return x; }; }
 const BUCKET = 'kohne-hisseler', DEF_DAYS = 30;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1184,7 +1184,7 @@ async function itemSheet(it) {
   const ov = sheetShell(`<div class="sh-head"><div class="sh-code">${esc(it.code)}</div><button class="btn sec sm sh-x" id="shx" type="button" aria-label="Bağla">✕</button></div>
   <div class="sh-top"><div class="sh-ph" id="shph"></div><div class="sh-t"><h2 id="shname">${esc(it.name)}</h2><div class="muted">${esc(it.unit)}${it.archived ? ' · arxivdədir' : ''}</div><div id="shst" class="sh-st">Qalıq yüklənir…</div><div id="shpr"></div></div></div>
   ${canBas() ? `<label class="btn sec sm sh-file" id="shfl"><span id="shflt">${it.photo ? 'Şəkli dəyiş' : 'Şəkil əlavə et'}</span><input type="file" accept="image/*" id="shfile" hidden></label><div id="shpm"></div>` : ''}
-  <div class="sh-act" id="sha"><button class="btn" data-a="mexaric" type="button">Məxaric</button>${canBas() ? '<button class="btn sec" data-a="medaxil" type="button">Mədaxil</button>' : ''}<button class="btn sec" data-a="sayim" type="button">Sayım</button>${canBas() ? '<button class="btn sec" data-a="etiket" type="button">Etiket</button>' : ''}</div>
+  <div class="sh-act" id="sha"><button class="btn" data-a="mexaric" type="button">Məxaric</button>${canBas() ? '<button class="btn sec" data-a="medaxil" type="button">Mədaxil</button>' : ''}<button class="btn sec" data-a="sayim" type="button">Sayım</button>${canBas() ? '<button class="btn sec" data-a="etiket" type="button">Etiket</button>' : ''}${isAdmin() && !isMud() && !it.stock_item_id && !it.archived ? '<button class="btn sec" id="shg" type="button">Bu ada yığ</button>' : ''}</div>
   <h3>Malın hərəkətləri</h3><div id="shmv" class="muted">Yüklənir…</div>`, 'sh-item');
   $('#shx', ov).onclick = closeSheet;
   const drawPh = () => {
@@ -1194,6 +1194,7 @@ async function itemSheet(it) {
     const t = $('#shflt', ov); if (t) t.textContent = it.photo ? 'Şəkli dəyiş' : 'Şəkil əlavə et';
   };
   drawPh();
+  if ($('#shg', ov)) $('#shg', ov).onclick = () => { closeSheet(); gatherDialog(it, async t => { toast(t); try { await loadRefs(); } catch (e) { } refreshSnapshot(); const n = itemById(it.id); if (n) itemSheet(n); }); };
   if ($('#shfile', ov)) $('#shfile', ov).onchange = async e => {
     const f = e.target.files[0]; if (!f) return; const m = $('#shpm', ov); m.innerHTML = '<div class="msg info">Şəkil yüklənir…</div>';
     try { await setItemPhoto(it, f); m.innerHTML = '<div class="msg grn">Şəkil yadda saxlanıldı.</div>'; saved('Şəkil'); drawPh(); }
@@ -2683,12 +2684,41 @@ function askCorrection(mid, done, pre) {
 }
 // ---------- admin: düzəliş sorğuları, yoxlanılmalı mallar, hərəkət redaktəsi ----------
 const MT = { mexaric: 'Məxaric', medaxil: 'Mədaxil', qaytarma: 'Qaytarma', temirden: 'Təmirdən', sayim: 'Sayım', kocurme: 'Köçürmə' };
+// v29: bir neçə malı bir ada yığmaq — seçilən malların bütün yazıları bu mala keçir, köhnə adlar arxivlənir
+function gatherDialog(i, done) {
+  const fit = x => !x.stock_item_id && x.id !== i.id && !S.items.some(k => k.stock_item_id === x.id && !k.archived), sel = new Set(), qty = {};
+  const nums = toksOf(i.name).filter(hasNum), sims = similarItems(i.name, { n: 30, min: .5, only: fit }).filter(x => x.it.id !== i.id && (!nums.length || nums.every(t => toksC(x.it.name).includes(t)))).map(x => x.it);
+  const ov = document.createElement('div'); ov.className = 'lblov noprint'; ov.id = 'gth'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="card cfm nwi"><h2 style="margin:0">Bir ada yığ</h2><p class="muted" style="margin:6px 0 0">Seçilən malların bütün yazıları bu ada keçəcək, köhnə adlar siyahıdan çıxacaq.</p>
+  <label for="gnm">Yekun ad</label><input id="gnm" value="${esc(cleanName(i.name))}" autocomplete="off">
+  <div class="flex" style="justify-content:space-between;align-items:center;margin-top:12px"><b id="gct"></b><button class="btn sm sec" id="gal" type="button">Hamısını seç</button></div><div class="cfm-l" id="gls"></div>
+  <label>Siyahıda yoxdursa, əlavə et</label>${pickHTML('gpk', 'Kod və ya ad')}<div id="grs"></div><div class="cfm-a"><button class="btn sec" id="gx" type="button">Bağla</button><button class="btn" id="gy" type="button" disabled>Birləşdir</button></div></div>`;
+  document.body.appendChild(ov);
+  const draw = () => {
+    $('#gls', ov).innerHTML = sims.map(x => { const bad = x.unit !== i.unit; return `<button type="button" class="nwp${sel.has(x.id) ? ' on' : ''}" data-g="${x.id}" aria-pressed="${sel.has(x.id)}" ${bad ? 'disabled' : ''}><span><b>${esc(x.name)}</b><small>${esc(x.code)} · ${esc(x.unit)}${qty[x.id] ? ` · qalıq ${esc(qtyTxt(qty[x.id], x))}` : ''}</small></span><i>${bad ? 'vahidi fərqlidir' : sel.has(x.id) ? '✓ seçildi' : 'seç'}</i></button>`; }).join('') || '<p class="muted">Bənzər mal tapılmadı, aşağıdan axtar.</p>';
+    $('#gct', ov).textContent = `Seçilib: ${sel.size}`; $('#gy', ov).disabled = !sel.size; $('#gy', ov).textContent = sel.size ? `${sel.size} malı birləşdir` : 'Birləşdir';
+    const av = sims.filter(x => x.unit === i.unit); $('#gal', ov).disabled = !av.length; $('#gal', ov).textContent = av.length && av.every(x => sel.has(x.id)) ? 'Seçimi sil' : 'Hamısını seç';
+    ov.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const id = +b.dataset.g; sel.has(id) ? sel.delete(id) : sel.add(id); draw(); });
+  };
+  const loadQ = async () => { if (!sims.length) return; const { data } = await sb.from('stock').select('id,qty').in('id', sims.map(x => x.id)); (data || []).forEach(x => { qty[x.id] = +x.qty; }); draw(); };
+  draw(); loadQ();
+  $('#gal', ov).onclick = () => { const av = sims.filter(x => x.unit === i.unit), all = av.every(x => sel.has(x.id)); av.forEach(x => all ? sel.delete(x.id) : sel.add(x.id)); draw(); };
+  picker($('#gpk', ov), 'item', x => { if (!x) return; if (!sims.some(y => y.id === x.id)) sims.push(x); if (x.unit === i.unit) sel.add(x.id); $('#gpk input', ov).value = ''; draw(); loadQ(); }, fit);
+  $('#gx', ov).onclick = () => ov.remove();
+  $('#gy', ov).onclick = async () => {
+    const er = t => { $('#grs', ov).innerHTML = `<div class="msg red">${esc(t)}</div>`; }, name = cleanName($('#gnm', ov).value); if (!name) return er('Adı yaz.');
+    if (!confirm(`${sel.size} mal «${name}» adına birləşdirilsin?`)) return;
+    $('#gy', ov).disabled = true; const { data, error } = await sb.rpc('merge_into', { p_to: i.id, p_from: [...sel], p_name: name });
+    if (error) { $('#gy', ov).disabled = false; return er(isNetErr(error) ? 'İnternet lazımdır.' : error.message); }
+    ov.remove(); done(`«${name}»: ${data?.items || 0} mal birləşdi, ${data?.moved || 0} yazı keçdi`);
+  };
+}
 async function renderReview(host, after) {
   if (!host) return;
   const rv = await fetchAll(() => sb.from('items').select('id,code,name,unit').eq('needs_review', true).order('id'));
   const cnt = {}; if (rv.length) { const r = await sb.from('movements').select('item_id').in('item_id', rv.map(i => i.id)).eq('cancelled', false).limit(1000); (r.data || []).forEach(m => { cnt[m.item_id] = (cnt[m.item_id] || 0) + 1; }); }
   const rw = !isMud(), sim = i => similarItems(i.name, { n: 6, min: .6, only: x => !x.stock_item_id }).filter(x => x.it.id !== i.id);
-  host.innerHTML = rv.length ? `<div class="card" id="rvcard"><h2>Yoxlanılmalı yeni mallar (${rv.length})</h2><p class="muted">Baş anbardarın yaratdığı mallar. Adı burada düzəldib təsdiqlə. Mal artıq varsa, «Birləşdir» yazılarını həmin mala keçirir. «Rədd et» yalnız heç bir yazısı olmayan mal üçündür.</p><div class="tw"><table><tr><th>Kod</th><th>Ad</th><th>Vahid</th><th class="n">Yazı</th><th>Bənzər mallar (təkrar ola bilər)</th>${rw ? '<th></th>' : ''}</tr>${rv.map(i => `<tr data-rr="${i.id}"><td>${esc(i.code)}</td><td>${rw ? `<input data-rn="${i.id}" value="${esc(i.name)}" aria-label="Malın adı" style="min-width:190px">` : esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${cnt[i.id] || 0}</td><td class="w">${sim(i).slice(0, 4).map(x => itA(x.it)).join('<br>') || '<span class="muted">yoxdur</span>'}</td>${rw ? `<td><div class="flex" style="flex-wrap:nowrap"><button class="btn sm" data-rv="${i.id}" type="button">Təsdiqlə</button><button class="btn sm sec" data-rb="${i.id}" type="button">Birləşdir</button><button class="btn sm red" data-rx="${i.id}" type="button" ${cnt[i.id] ? 'disabled title="Bu malla yazı var, birləşdir"' : ''}>Rədd et</button></div></td>` : ''}</tr>`).join('')}</table></div><div id="rvres"></div></div>` : '';
+  host.innerHTML = rv.length ? `<div class="card" id="rvcard"><h2>Yoxlanılmalı yeni mallar (${rv.length})</h2><p class="muted">Baş anbardarın yaratdığı mallar. Adı burada düzəldib təsdiqlə. Mal artıq varsa, «Birləşdir» yazılarını həmin mala keçirir. «Bu ada yığ» əksinə, köhnə malları bu ada gətirir. «Rədd et» yalnız heç bir yazısı olmayan mal üçündür.</p><div class="tw"><table><tr><th>Kod</th><th>Ad</th><th>Vahid</th><th class="n">Yazı</th><th>Bənzər mallar (təkrar ola bilər)</th>${rw ? '<th></th>' : ''}</tr>${rv.map(i => `<tr data-rr="${i.id}"><td>${esc(i.code)}</td><td>${rw ? `<input data-rn="${i.id}" value="${esc(i.name)}" aria-label="Malın adı" style="min-width:190px">` : esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${cnt[i.id] || 0}</td><td class="w">${sim(i).slice(0, 4).map(x => itA(x.it)).join('<br>') || '<span class="muted">yoxdur</span>'}</td>${rw ? `<td><div class="flex" style="flex-wrap:nowrap"><button class="btn sm" data-rv="${i.id}" type="button">Təsdiqlə</button><button class="btn sm sec" data-rb="${i.id}" type="button">Birləşdir</button><button class="btn sm sec" data-rg="${i.id}" type="button">Bu ada yığ</button><button class="btn sm red" data-rx="${i.id}" type="button" ${cnt[i.id] ? 'disabled title="Bu malla yazı var, birləşdir"' : ''}>Rədd et</button></div></td>` : ''}</tr>`).join('')}</table></div><div id="rvres"></div></div>` : '';
   const er = t => { $('#rvres', host).innerHTML = `<div class="msg red">${esc(t)}</div>`; }, redo = async t => { toast(t); try { await loadRefs(); } catch (e) { } refreshSnapshot(); renderReview(host, after); after && after(); };
   const act = async (id, a, to) => { const { data, error } = await sb.rpc('review_item', { p_id: id, p_action: a, p_to: to || null }); if (error) { er(isNetErr(error) ? 'İnternet lazımdır.' : error.message); return false; } await redo(a === 'redd' ? 'Mal rədd edildi' : `Birləşdirildi, ${data?.moved || 0} yazı keçirildi`); return true; };
   host.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
@@ -2698,6 +2728,7 @@ async function renderReview(host, after) {
     redo('Mal təsdiqləndi');
   });
   host.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { const i = rv.find(x => x.id === +b.dataset.rx); if (confirm(`«${i.name}» rədd edilsin? Mal siyahıdan çıxacaq.`)) act(i.id, 'redd'); });
+  host.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { const i = rv.find(x => x.id === +b.dataset.rg); gatherDialog({ ...i, name: $(`[data-rn="${i.id}"]`, host).value }, redo); });
   host.querySelectorAll('[data-rb]').forEach(b => b.onclick = () => {
     const i = rv.find(x => x.id === +b.dataset.rb), ov = document.createElement('div'); ov.className = 'lblov noprint'; ov.id = 'mrg';
     ov.innerHTML = `<div class="card cfm nwi"><h2 style="margin:0">«${esc(i.name)}» hansı maldır?</h2><p class="muted" style="margin:6px 0 0">${cnt[i.id] || 0} yazı seçilən mala keçəcək, bu ad siyahıdan çıxacaq.</p>
