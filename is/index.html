@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GAC İş</title><meta name="theme-color" content="#14532d"><meta name="robots" content="noindex">
+<style>
+:root{--g:#14532d;--g2:#166534;--bg:#f6f5f0;--c:#fff;--t:#1c1917;--m:#57534e;--l:#d6d3d1;--y:#facc15;--r:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#171a17;--c:#232823;--t:#f1f1ec;--m:#b3b8ae;--l:#424a42;--r:#fca5a5;--g2:#22c55e}.pri{color:#052e16!important}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:17px/1.45 system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+header b{font-size:20px;flex:1}header button{background:none;color:#fff;border:1px solid #ffffff66;min-height:44px}
+nav{display:flex;background:var(--c);border-bottom:1px solid var(--l)}nav button{flex:1;border:0;border-radius:0;background:none;color:var(--m);min-height:52px;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--t);border-color:var(--y);font-weight:700}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:14px;margin:0 0 12px}
+.mut{color:var(--m);font-size:15px}h2{font-size:18px;margin:20px 0 8px}
+button{font:inherit;border:1px solid var(--l);border-radius:10px;padding:8px 14px;background:var(--c);color:var(--t);min-height:48px;cursor:pointer}
+.pri{background:var(--g2);color:#fff;border-color:var(--g2);font-weight:700;width:100%}button:disabled{opacity:.55}
+input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t);margin:4px 0 12px}
+label{font-weight:600}:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.seg button{padding:8px 2px}.seg button[aria-pressed=true]{background:var(--g2);color:#fff;border-color:var(--g2);font-weight:700}
+.row{display:flex;gap:10px;align-items:center}.row>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.sum{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:#1c1917;color:#fff;border-radius:10px;padding:14px;display:none;max-width:608px;margin:auto}#msg.bad{background:#991b1b}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.off{text-decoration:line-through;color:var(--m)}
+</style></head><body><header><b>GAC İş</b><button id="out" hidden>Çıxış</button></header><nav id="nav" role="tablist" hidden></nav><main id="main"></main><div id="msg" role="status"></div>
+<script>
+'use strict';
+const URL_='https://fqmmyrzqmlvoqqarxxgv.supabase.co',KEY='sb_publishable_2FdKM3TifSiWW8TN9tyBZA_iMTOSRy2';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('gacis_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('gacis_'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('gacis_'+k)}catch(e){}}};
+let ses=LS.get('ses',null),me=null,tab=null,tm;
+const say=(t,bad)=>{const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.style.display='block';clearTimeout(tm);tm=setTimeout(()=>m.style.display='none',bad?7000:3000)};
+const azn=v=>Number(v).toLocaleString('ru-RU',{maximumFractionDigits:2})+' AZN';
+const dm=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const tim=s=>new Date(s).toLocaleString('ru-RU',{timeZone:'Asia/Baku',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+class Off extends Error{}
+async function http(path,body,tok){let r;try{r=await fetch(URL_+path,{method:body?'POST':'GET',cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+(tok||KEY),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})}catch(e){throw new Off('İnternet yoxdur')}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const e=new Error(j&&(j.message||j.msg||j.error_description)||'Xəta '+r.status);e.st=r.status;throw e}return j}
+let refr=null;
+async function token(){if(!ses)throw new Error('Giriş lazımdır');if(ses.exp>Date.now()+60000)return ses.a;
+  refr=refr||http('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.r}).then(keep).catch(e=>{if(e.st===400||e.st===401){ses=null;LS.del('ses');login()}throw e}).finally(()=>refr=null);await refr;return ses.a}
+function keep(s){ses={a:s.access_token,r:s.refresh_token,exp:Date.now()+s.expires_in*1000,id:s.user.id};LS.set('ses',ses)}
+const api=async(p,b)=>http('/rest/v1/'+p,b,await token()),rpc=(f,b)=>api('rpc/'+f,b);
+
+function login(){me=null;$('#nav').hidden=$('#out').hidden=true;$('#main').innerHTML=`<form class="card" id="lf"><h2 style="margin-top:0">Giriş</h2><label for="u">İstifadəçi adı</label><input id="u" autocomplete="username" autocapitalize="none" required><label for="p">Parol</label><input id="p" type="password" autocomplete="current-password" required><button class="pri">Daxil ol</button></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('#lf .pri');b.disabled=true;const u=$('#u').value.trim().toLowerCase();try{keep(await http('/auth/v1/token?grant_type=password',{email:u.includes('@')?u:u+'@gac.az',password:$('#p').value}));await start()}catch(x){say(x instanceof Off?x.message:x.st===400?'Ad və ya parol səhvdir':x.message,true);b.disabled=false}}}
+
+async function start(){try{const a=await api('gp_access?select=*&user_id=eq.'+ses.id);me=a[0]||null;LS.set('me',me)}catch(e){if(!ses)return;me=LS.get('me',null);if(!(e instanceof Off)||!me){$('#main').innerHTML=`<div class="card">${esc(e.message)}</div><button class="pri" id="re">Yenidən yoxla</button>`;$('#re').onclick=start;$('#out').hidden=false;return}}
+  $('#out').hidden=false;const T=[];if(me){if(me.can_cash)T.push(['cash','Kassa']);if(me.can_view)T.push(['view','Baxış']);if(me.can_q)T.push(['q','Suallar'])}
+  if(!T.length){$('#main').innerHTML='<div class="card">Bu hesab üçün icazə verilməyib. Elvinə yazın.</div>';return}
+  $('#nav').hidden=T.length<2;$('#nav').innerHTML=T.map(t=>`<button role="tab" data-t="${t[0]}">${t[1]}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>open_(b.dataset.t));open_(T.some(t=>t[0]===tab)?tab:T[0][0])}
+function open_(t){tab=t;$('#nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));({cash,view,q:quest})[t]()}
+const fail=(e,t)=>{if(ses&&tab===t)$('#body').innerHTML=`<div class="card">${esc(e.message)}</div>`};
+
+/* ---------- suallar */
+async function quest(){$('#main').innerHTML='<div id="body" class="mut">Yüklənir…</div>';let L;try{L=await api('gp_questions?select=*&status=in.(açıq,cavab)&order=date.desc,route,key')}catch(e){return fail(e,'q')}if(tab!=='q')return;
+  const A=L.filter(x=>x.status==='açıq'),B=L.filter(x=>x.status==='cavab'),dr=LS.get('draft',{});
+  const c=x=>`<div class="card" data-k="${esc(x.key)}"><div class="mut">${dm(x.date)}${x.route?' · '+(x.route==='M-9'?'M-9':'№'+esc(x.route)):''}</div><b>${esc([x.dqn,x.driver].filter(Boolean).join(', '))}</b><p style="margin:6px 0 10px">${esc(x.question)}</p><label>Cavab<textarea rows="2">${esc(dr[x.key]??x.answer??'')}</textarea></label><button class="pri">${x.answer?'Cavabı dəyiş':'Göndər'}</button></div>`;
+  $('#body').className='';$('#body').innerHTML=(A.length?`<h2 style="margin-top:0">Cavab gözləyir: ${A.length}</h2>`+A.map(c).join(''):'<div class="card">Cavabsız sual yoxdur.</div>')+(B.length?`<h2>Cavab verilib</h2>`+B.map(c).join(''):'');
+  $('#body').querySelectorAll('[data-k]').forEach(d=>{const k=d.dataset.k,t=d.querySelector('textarea'),b=d.querySelector('button');t.oninput=()=>{const o=LS.get('draft',{});o[k]=t.value;LS.set('draft',o)};
+    b.onclick=async()=>{if(!t.value.trim())return say('Cavabı yazın',true);b.disabled=true;try{await rpc('gp_answer',{p_key:k,p_text:t.value});const o=LS.get('draft',{});delete o[k];LS.set('draft',o);say('Göndərildi');b.textContent='Göndərildi ✔'}catch(e){say(e instanceof Off?'İnternet yoxdur. Cavab telefonda qalıb, sonra yenə basın.':e.message,true);b.disabled=false}}})}
+
+/* ---------- kassa: internet olmasa yazı telefonda qalır, sonra özü göndərilir */
+const KN=['xərc','avans','ə/h','mədaxil'],RT=['15','38','64','76','78','131','166','184','216','M-9'];let kind='xərc',busy=false;
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const queue=()=>LS.get('queue',[]).filter(x=>x.u===ses.id);
+async function flush(){if(busy||!ses)return;busy=true;try{for(const x of queue()){try{await rpc('gp_cash_add',x.d)}catch(e){if(e instanceof Off||!ses||e.st===401||e.st>=500)break;say('Yazı qəbul olunmadı: '+e.message,true);break}LS.set('queue',LS.get('queue',[]).filter(y=>y.d.p_client!==x.d.p_client))}}finally{busy=false}}
+function cash(){$('#main').innerHTML=`<form class="card" id="cf"><div class="seg" role="group" aria-label="Növ">${KN.map(k=>`<button type="button" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><label for="am">Məbləğ, AZN</label><input id="am" inputmode="decimal" autocomplete="off"><label for="nm" id="nl"></label><input id="nm" maxlength="150" autocomplete="off"><div id="rw"><label for="rt">Xətt</label><select id="rt"><option value="">Xətt sürücüsü deyil</option>${RT.map(r=>`<option value="${r}">${r==='M-9'?r:'№'+r}</option>`).join('')}</select></div><button class="pri">Yaz</button></form><div id="body"></div>`;
+  const upd=()=>{document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));$('#nl').textContent={'xərc':'Nəyə (avtobus nömrəsi ilə)','mədaxil':'Kimdən / haradan'}[kind]||'Kimə (ad, soyad)';$('#rw').hidden=!(kind==='avans'||kind==='ə/h')};
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;upd()});upd();
+  $('#cf').onsubmit=async e=>{e.preventDefault();const s=$('#am').value.replace(/\s/g,'').replace(',','.'),n=$('#nm').value.trim();if(!/^\d{1,6}(\.\d{1,2})?$/.test(s)||!+s)return say('Məbləği düzgün yazın',true);if(!n)return say($('#nl').textContent+' — yazın',true);
+    const r=$('#rw').hidden?'':$('#rt').value,Q=LS.get('queue',[]);Q.push({u:ses.id,d:{p_client:uuid(),p_kind:kind,p_amount:+s,p_name:n,p_route:r,p_at:new Date().toISOString()}});if(!LS.set('queue',Q))return say('Telefon yazını saxlaya bilmədi. Brauzerin gizli rejimini söndürün.',true);
+    $('#am').value=$('#nm').value='';$('#rt').value='';$('#am').focus();await flush();say(queue().length?'Telefonda saxlanıldı, internet olanda göndəriləcək':'Yazıldı ✔');list()};
+  flush().then(list)}
+async function list(){let L;try{L=await api('gp_cash?select=*&user_id=eq.'+ses.id+'&order=id.desc&limit=60')}catch(e){L=null;if(!(e instanceof Off))return fail(e,'cash')}if(tab!=='cash'||!ses)return;const Q=queue();
+  const row=(x,p)=>`<div class="card row"><div><b class="${x.cancelled?'off':''}">${esc(x.name)}</b><div class="mut">${esc(x.kind)}${x.route?', '+(x.route==='M-9'?x.route:'№'+esc(x.route)):''} · ${tim(x.at)}${p?' · göndərilməyib':x.cancelled?' · ləğv edilib':x.taken_at?' · hesabata düşüb':''}</div></div><span class="sum ${x.cancelled?'off':''}">${x.kind==='mədaxil'?'+':'−'}${azn(x.amount)}</span>${!p&&!x.cancelled&&!x.taken_at?`<button data-x="${x.id}">Ləğv et</button>`:''}</div>`;
+  $('#body').innerHTML='<h2>Son yazılar</h2>'+Q.slice().reverse().map(q=>row({name:q.d.p_name,kind:q.d.p_kind,route:q.d.p_route,at:q.d.p_at,amount:q.d.p_amount},true)).join('')+(L?L.map(x=>row(x)).join('')||(Q.length?'':'<div class="card mut">Hələ yazı yoxdur.</div>'):'<div class="card mut">İnternet yoxdur, köhnə yazılar görünmür.</div>');
+  $('#body').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Bu yazı ləğv edilsin?'))return;b.disabled=true;try{await rpc('gp_cash_cancel',{p_id:+b.dataset.x});say('Ləğv edildi')}catch(e){say(e.message,true)}list()})}
+addEventListener('online',()=>{if(me&&me.can_cash)flush().then(()=>tab==='cash'&&list())});
+
+/* ---------- baxış */
+async function view(){$('#main').innerHTML='<div id="body" class="mut">Yüklənir…</div>';let s;try{s=(await api('gp_snapshot?select=*'))[0]}catch(e){return fail(e,'view')}if(tab!=='view')return;const b=$('#body');b.className='';if(!s){b.innerHTML='<div class="card">Proqram hələ məlumat göndərməyib.</div>';return}
+  const d=s.data,h=(Date.now()-new Date(s.at))/36e5;b.innerHTML=`<p class="mut">Yenilənib: ${tim(s.at)}${h>12?' — məlumat köhnədir':''}</p><div class="card"><div class="mut">Kassa qalığı${d.kassa_date?' ('+dm(d.kassa_date)+' hesabatı)':''}</div><div class="big">${d.kassa==null?'—':azn(d.kassa)}</div></div>`+
+  (d.routes&&d.routes.length?`<h2>Gəlir, ${dm(d.day)}</h2><div class="card">${d.routes.map(r=>`<div class="row" style="padding:5px 0"><span>${esc(r.route)} <span class="mut">${r.buses} avtobus</span></span><span class="sum">${azn(r.net)}</span></div>`).join('')}<div class="row" style="padding-top:8px;border-top:1px solid var(--l)"><b>Cəmi</b><span class="sum">${azn(d.routes.reduce((a,r)=>a+r.net,0))}</span></div></div>`:'')+
+  (d.jobs&&d.jobs.length?`<h2>Qalan işlər</h2><div class="card">${d.jobs.map(j=>`<div style="padding:4px 0">${esc(j)}</div>`).join('')}</div>`:'')+(d.brief&&d.brief.length?`<h2>Nəyə baxmalı</h2><div class="card">${d.brief.map(j=>`<div style="padding:4px 0">${j.level===0?'<b style="color:var(--r)">Təcili:</b> ':''}${esc(j.text)}</div>`).join('')}</div>`:'')}
+$('#out').onclick=()=>{if(ses&&queue().length&&!confirm('Göndərilməmiş yazı var. Çıxanda telefonda qalacaq, yenidən girəndə göndəriləcək. Çıxılsın?'))return;ses=null;LS.del('ses');LS.del('me');login()};
+ses?start():login();
+</script></body></html>
