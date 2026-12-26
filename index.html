@@ -1316,7 +1316,7 @@ async function lastMv(type) {
 
 const TCLS = { mexaric: 't-mexaric', medaxil: 't-medaxil', qaytarma: 't-qaytarma', kocurme: 't-kocurme', temirden: 't-temirden', sayim: '' };
 const PAGES = [
-  ['esas', 'Əsas səhifə', 'all', 'Əməliyyatlar'], ['mexaric', 'Məxaric', 'all'], ['medaxil', 'Mədaxil', 'bas'], ['qaytarma', 'Geri qaytarma', 'bas'], ['kocurme', 'Köçürmə', 'bas'],
+  ['esas', 'Əsas səhifə', 'all', 'Əməliyyatlar'], ['mexaric', 'Məxaric', 'all'], ['medaxil', 'Mədaxil', 'bas'], ['qaytarma', 'Geri qaytarma', 'bas'], ['kocurme', 'Köçürmə', 'all'],
   ['temir', 'Təmir', 'bas'], ['sayim', 'Sayım', 'bas'], ['qaliq', 'Qalıq', 'all', 'Baxış'], ['xulase', 'Günün xülasəsi', 'bas'], ['avtokart', 'Avtobus kartı', 'all'], ['sifaris', 'Sifariş siyahısı', 'bas'], ['satici', 'Satıcılar', 'bas'], ['hereketler', 'Hərəkətlər', 'all'], ['sekilsiz', 'Şəkilsiz mallar', 'bas'], ['hesabat', 'Hesabatlar', 'bas', 'İdarəetmə'],
   ['xeber', 'Xəbərdarlıqlar', 'admin'], ['duzelis', 'Düzəlişlər', 'admin'], ['mallar', 'Mallar', 'bas'], ['avtobuslar', 'Avtobuslar', 'admin'],
   ['qaime', 'Qaimə adları', 'admin'], ['jurnal', 'Jurnal', 'admin'], ['istifadeci', 'İstifadəçilər', 'admin'], ['idxal', 'Ehtiyat / İdxal', 'admin']
@@ -2660,7 +2660,7 @@ function simpleHome() {
   const mx = b('mexaric', 'mexaric', 'var(--red)', 'var(--redbg)', 'Skan et → Məxaric', true), sy = b('sayim', 'sayim', 'var(--pur)', 'var(--purbg)', 'Sayım'), ak = b('avtokart', 'avtokart', 'var(--acc)', 'var(--accbg)', 'Avtobus kartı');
   const html = canBas()
     ? mx + b('medaxil', 'medaxil', 'var(--grn)', 'var(--grnbg)', 'Mədaxil') + b('qaytarma', 'qaytarma', 'var(--acc)', 'var(--accbg)', 'Qaytarma') + b('kocurme', 'kocurme', 'var(--pur)', 'var(--purbg)', 'Köçürmə') + sy + b('sifaris', 'sifaris', 'var(--yel)', 'var(--yelbg)', 'Sifariş') + b('sekilsiz', 'sekilsiz', '', '', 'Şəkilsiz mallar') + b('xulase', 'xulase', '', '', 'Günün xülasəsi') + ak
-    : mx + b('hereketler', 'hereketler', 'var(--teal)', 'var(--tealbg)', 'Mənim yazılarım') + ak;
+    : mx + b('kocurme', 'kocurme', 'var(--pur)', 'var(--purbg)', 'Köçürmə') + b('hereketler', 'hereketler', 'var(--teal)', 'var(--tealbg)', 'Mənim yazılarım') + ak;
   $('#main').innerHTML = `<div class="bigs">${html}</div>`;
   paintBadges(); if (canBas()) refreshNoPh(true);
   document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { if (el.dataset.scan) S.autoScan = true; if (el.dataset.go === 'hereketler') S.hTp = ''; go(el.dataset.go); });
